@@ -4,18 +4,28 @@ Prowider is a full-stack lead management and automatic distribution system built
 
 ## Features Implemented
 
-- **Customer Enquiry Form (`/request-service`):** Responsive, accessible form connected to `POST /api/leads` with client/server validation, phone normalization, inline errors, loading/double-submit protection, and distinct states for assigned (`ASSIGNED`), pending (`PENDING_ALLOCATION`), duplicate (`409`), and failure responses.
+- **Landing Page (`/`):** Responsive product homepage with hero section, delivery truck illustration, clear 3-step overview, capability summary (`8 Providers`, `3 Service Categories`, `Automatic Enquiry Distribution`, `Monthly Capacity Management`), and direct CTAs to `/request-service` and `/dashboard`.
+- **Customer Enquiry Form (`/request-service`):** Responsive, accessible form connected to `POST /api/leads` with client/server validation, phone normalization, inline errors, loading/double-submit protection, and prominent confirmation screens for shared (`ASSIGNED`), pending (`PENDING_ALLOCATION`), duplicate (`409`), and error responses.
 - **Automatic Lead Distribution Engine:** Transactional allocation using mandatory + persistent round-robin rotating providers across Services 1, 2, and 3. Saves unallocatable leads as `PENDING_ALLOCATION` with a recorded reason, zero assignments, and zero quota consumed.
-- **Provider Operations Dashboard (`/dashboard`):** Displays all 8 providers with services offered, active status, quota usage bars, remaining quota, and newest-first assigned leads with search, service filter, pagination, pending allocation count, and silent 3-second polling.
+- **Provider Operations Dashboard (`/dashboard`):** Displays all 8 providers inside an independently scrollable card with services offered, active status, monthly capacity progress bars, and newest-first assigned enquiries with search, service filter, pagination, waiting-for-a-match count, and silent 3-second polling.
 - **Subscription & Payment Webhooks:** Pending payment creation (`POST /api/subscribe`) using a fixed server-configured amount, plus HMAC-SHA256-verified webhook processing (`POST /api/webhook/payment-success`) with idempotent event deduplication and single-reset activation per payment.
 - **Simulated Notification Recovery:** Creates a simulated `Notification` record atomically with each `LeadAssignment`, supports simulating delivery failures, and retries failed notifications without creating duplicate assignments.
-- **Protected Testing Panel (`/test-tools`):** Gated by server-side `TEST_TOOLS_SECRET` (kept strictly in React component memory). Includes bulk lead generation (1 / 10 / 20 simultaneous), payment webhook simulation (success, failure, duplicate replay, invalid signature), allocation monitor, and notification failure/retry controls.
+- **Protected Testing Panel (`/test-tools`):** Excluded from public navigation and gated by server-side `TEST_TOOLS_SECRET` (kept strictly in React component memory). Includes bulk lead generation (1 / 10 / 20 simultaneous), payment webhook simulation (success, failure, duplicate replay, invalid signature), allocation monitor, and notification failure/retry controls.
+
+## Application Routes
+
+| Route | Access | Purpose |
+|---|---|---|
+| `/` | Public | Prowider landing page with hero, process steps, and CTAs |
+| `/request-service` | Public | Customer enquiry form with confirmation states |
+| `/dashboard` | Public (assessment scope) | Live 8-provider operations dashboard (3-second polling) |
+| `/test-tools` | Protected (`TEST_TOOLS_SECRET`) | Internal lead generator, payment webhook simulator, monitor, and notification recovery |
 
 ## Tech Stack
 
 - **Framework:** Next.js 16 (App Router, Turbopack, Node.js runtime)
 - **Language:** TypeScript (strict mode)
-- **Styling:** Tailwind CSS v4
+- **Styling:** Tailwind CSS v4 + Fraunces & DM Sans (`next/font/google`) + inline SVG illustrations
 - **ORM / DB:** Prisma ORM `6.19.3` + PostgreSQL
 - **Runtime Target:** Vercel (app + API routes) and Neon (PostgreSQL)
 
@@ -28,9 +38,10 @@ prisma/
   migrations/                    # Committed Prisma SQL migrations
 src/
   app/
-    request-service/page.tsx     # Customer enquiry page
-    dashboard/page.tsx           # Provider operations dashboard
-    test-tools/page.tsx          # Protected internal testing panel
+    page.tsx                     # Landing page (/)
+    request-service/page.tsx     # Customer enquiry page (/request-service)
+    dashboard/page.tsx           # Provider operations dashboard (/dashboard)
+    test-tools/page.tsx          # Protected internal testing panel (/test-tools)
     api/
       leads/route.ts             # POST lead creation & allocation
       dashboard/route.ts         # GET provider summaries & filtered leads
@@ -38,6 +49,8 @@ src/
       webhook/payment-success/route.ts  # POST HMAC-signed payment webhook
       test-tools/                # TEST_TOOLS_SECRET-protected testing endpoints
   components/
+    site-header.tsx              # Shared navigation (Home, Request a Service, Provider Dashboard)
+    illustrations.tsx            # Inline SVG illustrations
     service-request-form.tsx
     provider-dashboard.tsx
     test-tools-panel.tsx
@@ -52,13 +65,27 @@ src/
 
 ## Local Setup
 
-### 1. Install dependencies
+### 1. Clone and install dependencies
 
 ```bash
+git clone <repository-url>
+cd "Lead Management System"
 npm install
 ```
 
-### 2. Configure environment variables
+### 2. Start PostgreSQL (if you don't already have one)
+
+```bash
+docker run -d \
+  --name prowider-db \
+  -e POSTGRES_USER=prowider \
+  -e POSTGRES_PASSWORD=your_password \
+  -e POSTGRES_DB=prowider \
+  -p 127.0.0.1:5432:5432 \
+  postgres:16-alpine
+```
+
+### 3. Configure environment variables
 
 Copy `.env.example` to `.env` and fill in your local values:
 
@@ -70,19 +97,23 @@ Required environment variables (never prefix any of these with `NEXT_PUBLIC_`):
 
 | Variable | Required | Description |
 |---|---|---|
-| `DATABASE_URL` | Yes | PostgreSQL connection string (e.g., local Docker Postgres or Neon direct URL). |
-| `PAYMENT_WEBHOOK_SECRET` | Yes | Secret used for HMAC-SHA256 verification of `POST /api/webhook/payment-success` (e.g., `openssl rand -hex 32`). |
-| `TEST_TOOLS_SECRET` | Yes | Server-side access secret required in the `x-test-tools-secret` header for `/api/test-tools/*` and unlocking `/test-tools` (e.g., `openssl rand -hex 24`). |
+| `DATABASE_URL` | Yes | PostgreSQL connection string used at runtime (pooled URL on Neon, or local Postgres URL). |
+| `DATABASE_URL_UNPOOLED` | Yes | Direct (non-pooled) PostgreSQL URL required by `prisma/schema.prisma` (`directUrl`) for migrations. For local Postgres, set this to the same value as `DATABASE_URL`. |
+| `PAYMENT_WEBHOOK_SECRET` | Yes | Secret used for HMAC-SHA256 verification of `POST /api/webhook/payment-success` (`openssl rand -hex 32`). |
+| `TEST_TOOLS_SECRET` | Yes | Server-side access secret required in the `x-test-tools-secret` header for `/api/test-tools/*` and unlocking `/test-tools` (`openssl rand -hex 24`). |
 | `SUBSCRIPTION_AMOUNT` | No (default `999.00`) | Fixed demo subscription price used by `POST /api/subscribe`. Client-supplied amounts are ignored. |
 
 `.env` is ignored by Git (`.gitignore`). `.env.example` contains placeholders only.
 
-### 3. Run database migrations & seed
+### 4. Apply migrations, seed, and start the app
 
 ```bash
-npx prisma migrate dev
+npx prisma migrate deploy
 npx prisma db seed
+npm run dev
 ```
+
+*(Use `npx prisma migrate dev` only during local schema development.)*
 
 The seed script is idempotent and creates:
 - **3 services:** `service-1` (`Service 1`), `service-2` (`Service 2`), `service-3` (`Service 3`)
@@ -223,23 +254,25 @@ Each successful `LeadAssignment` creates a simulated `Notification` row inside t
 
 ## Deployment (Neon PostgreSQL + Vercel)
 
-1. **Create a Neon database** at [https://console.neon.tech](https://console.neon.tech) and copy its **direct (non-pooled)** PostgreSQL connection string (SSL required).
-2. **Push your code to GitHub** (ensure `.env` is NOT committed).
-3. **Import the repo in Vercel** at [https://vercel.com/new](https://vercel.com/new) (leave Framework Preset as `Next.js`; Build Command uses `npm run build`, which runs `prisma generate && next build`).
+1. **Create a Neon database** at [https://console.neon.tech](https://console.neon.tech) and copy **both** the **pooled** (`DATABASE_URL`) and **direct / unpooled** (`DATABASE_URL_UNPOOLED`) PostgreSQL connection strings.
+2. **Push your code to GitHub** (ensure `.env` and `.neon` are NOT committed).
+3. **Import the repo in Vercel** at [https://vercel.com/new](https://vercel.com/new) (Framework Preset: `Next.js`; Build Command: `npm run build`, which runs `prisma generate && next build`).
 4. **Add Environment Variables in Vercel** (Project Settings → Environment Variables → Production):
-   - `DATABASE_URL` = your Neon **direct** PostgreSQL connection string
+   - `DATABASE_URL` = your Neon **pooled** PostgreSQL connection string
+   - `DATABASE_URL_UNPOOLED` = your Neon **direct (unpooled)** PostgreSQL connection string
    - `PAYMENT_WEBHOOK_SECRET` = strong random hex string (`openssl rand -hex 32`)
    - `TEST_TOOLS_SECRET` = strong random secret (`openssl rand -hex 24`)
    - `SUBSCRIPTION_AMOUNT` = `999.00` (or desired fixed demo amount)
-5. **Apply production migrations** from your local machine pointing at the Neon **direct** URL (**never** run `prisma migrate dev` against production):
+5. **Apply production migrations** from a network allowing outbound TCP `5432` (**never** run `prisma migrate dev` against production):
    ```bash
-   DATABASE_URL="<NEON_DIRECT_URL>" npx prisma migrate deploy
+   npx prisma migrate deploy
    ```
-6. **Seed the production database** (safe to run more than once):
+6. **Seed the production database** (idempotent; safe to run more than once):
    ```bash
-   DATABASE_URL="<NEON_DIRECT_URL>" npx prisma db seed
+   npx prisma db seed
    ```
 7. **Deploy / Redeploy** in Vercel and verify:
+   - `/` loads the Prowider landing page and all navigation links work
    - `/request-service` renders and accepts enquiries
    - `/dashboard` displays all 8 providers and live updates
    - `/test-tools` rejects invalid secrets and unlocks with your production `TEST_TOOLS_SECRET`
