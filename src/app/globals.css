@@ -1,17 +1,40 @@
 @import "tailwindcss";
 
+@theme inline {
+  --color-forest: #064e3b;
+  --color-brand: #078344;
+  --color-brand-hover: #066d39;
+  --color-leaf: #a3d941;
+  --color-ivory: #fffcf5;
+  --color-tangerine: #f59e0b;
+  --color-charcoal: #202b29;
+  --font-serif: var(--font-fraunces), Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: var(--font-dm-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
 @layer base {
   html {
-    background-color: #faf8f4;
-    color: #1c1917;
+    background-color: #fffcf5;
+    color: #202b29;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     min-height: 100vh;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background-color: #faf8f4;
-    color: #1c1917;
+    background-color: #fffcf5;
+    color: #202b29;
+    font-family: var(--font-dm-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
+
+  h1, h2, .font-display {
+    font-family: var(--font-fraunces), Georgia, Cambria, "Times New Roman", Times, serif;
+  }
+}
+
+.topo-surface {
+  background-color: #fffcf5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none'%3E%3Cpath d='M-20 84C42 48 112 52 170 92C228 132 296 144 380 100' stroke='%23064E3B' stroke-opacity='0.055' stroke-width='1.2'/%3E%3Cpath d='M-20 128C54 88 122 92 184 134C244 174 308 184 380 146' stroke='%23064E3B' stroke-opacity='0.045' stroke-width='1.1'/%3E%3Cpath d='M-20 174C60 138 130 144 192 184C252 222 316 232 380 198' stroke='%23064E3B' stroke-opacity='0.04' stroke-width='1.1'/%3E%3Cpath d='M48 380C76 308 126 266 196 262C264 258 318 288 370 356' stroke='%23064E3B' stroke-opacity='0.045' stroke-width='1.1'/%3E%3Cpath d='M86 380C110 326 150 296 202 294C252 292 294 316 330 380' stroke='%23A3D941' stroke-opacity='0.14' stroke-width='1.2'/%3E%3Ccircle cx='286' cy='58' r='44' stroke='%23064E3B' stroke-opacity='0.04' stroke-width='1'/%3E%3Ccircle cx='286' cy='58' r='26' stroke='%23064E3B' stroke-opacity='0.035' stroke-width='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 420px 420px;
 }

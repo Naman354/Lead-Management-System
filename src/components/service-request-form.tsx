@@ -45,7 +45,7 @@ function validateClient(values: FormValues): FieldErrors {
   const errors: FieldErrors = {};
 
   if (!values.customerName.trim()) {
-    errors.customerName = "Please enter your full name.";
+    errors.customerName = "Please enter your name.";
   }
 
   const digitsOnly = values.mobileNumber.replace(/\D/g, "");
@@ -61,11 +61,11 @@ function validateClient(values: FormValues): FieldErrors {
   }
 
   if (!values.serviceId) {
-    errors.serviceId = "Please select a service type.";
+    errors.serviceId = "Please choose the service you are looking for.";
   }
 
   if (!values.description.trim()) {
-    errors.description = "Please describe your requirement.";
+    errors.description = "Please tell us a little about your requirement.";
   }
 
   return errors;
@@ -73,11 +73,11 @@ function validateClient(values: FormValues): FieldErrors {
 
 function getInputClassName(hasError: boolean): string {
   const base =
-    "block w-full rounded-lg border bg-white px-3.5 py-2.5 text-base text-stone-900 placeholder:text-stone-400 transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-stone-50 disabled:text-stone-500 sm:text-sm";
+    "block w-full rounded-xl border bg-white px-3.5 py-2.5 text-base text-[#202b29] placeholder:text-[#202b29]/40 transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-[#fffcf5] disabled:text-[#202b29]/50 sm:text-sm";
   if (hasError) {
     return `${base} border-rose-400 focus:border-rose-500 focus:ring-rose-500/20`;
   }
-  return `${base} border-stone-300 hover:border-stone-400 focus:border-[#14534b] focus:ring-[#14534b]/15`;
+  return `${base} border-[#064e3b]/20 hover:border-[#064e3b]/35 focus:border-[#078344] focus:ring-[#078344]/15`;
 }
 
 export function ServiceRequestForm() {
@@ -124,8 +124,8 @@ export function ServiceRequestForm() {
     if (Object.keys(clientErrors).length > 0) {
       setFieldErrors(clientErrors);
       setErrorBanner({
-        title: "Please review the highlighted fields",
-        message: "All fields are required to submit your service enquiry.",
+        title: "Please check the highlighted fields",
+        message: "Every field is required before you can send your enquiry.",
       });
       return;
     }
@@ -181,7 +181,7 @@ export function ServiceRequestForm() {
             lead?.allocationStatus === "ASSIGNED"
               ? "ASSIGNED"
               : "PENDING_ALLOCATION",
-          referenceId: lead?.id ?? "Pending",
+          referenceId: lead?.id ?? "Saved",
           serviceLabel,
           assignedCount: assignments.length,
           normalizedMobile: lead?.normalizedMobile,
@@ -207,7 +207,7 @@ export function ServiceRequestForm() {
         }
         setFieldErrors(mappedErrors);
         setErrorBanner({
-          title: "Could not submit your enquiry",
+          title: "Could not send your enquiry",
           message:
             typeof payload?.error === "string"
               ? payload.error
@@ -222,33 +222,33 @@ export function ServiceRequestForm() {
           message:
             typeof payload?.error === "string"
               ? payload.error
-              : "The selected service could not be found. Please choose another option.",
+              : "We could not find that service. Please pick another option.",
         });
         return;
       }
 
       if (response.status === 409) {
         setErrorBanner({
-          title: "Enquiry already submitted",
+          title: "You've already sent this enquiry",
           message:
             typeof payload?.error === "string"
               ? payload.error
-              : "An enquiry for this mobile number and service already exists.",
-          hint: "You do not need to resubmit the same request. To enquire about a different service, update the Service Type field below.",
+              : "An enquiry for this mobile number and service is already on file.",
+          hint: "There's no need to send the same request again. If you need a different service, simply select it below.",
         });
         return;
       }
 
       setErrorBanner({
-        title: "Unable to process your enquiry",
+        title: "Something went wrong",
         message:
-          "Something went wrong on our end. Your details are still here—please try again in a moment.",
+          "We could not save your enquiry right now. Your details are still here—please try again in a moment.",
       });
     } catch {
       setErrorBanner({
         title: "Connection issue",
         message:
-          "We could not reach the server. Please check your internet connection and try submitting again.",
+          "We couldn't reach the server. Please check your internet connection and try again.",
       });
     } finally {
       submittingRef.current = false;
@@ -267,24 +267,24 @@ export function ServiceRequestForm() {
       <div
         role="status"
         aria-live="polite"
-        className="rounded-xl border border-stone-200/90 bg-white p-6 shadow-xs sm:p-8"
+        className="rounded-2xl border border-[#064e3b]/12 bg-white p-6 shadow-sm sm:p-8"
       >
         <div className="flex flex-col items-start">
           <div
-            className={`flex h-11 w-11 items-center justify-center rounded-full border ${
+            className={`flex h-12 w-12 items-center justify-center rounded-2xl border ${
               isAssigned
-                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                : "border-amber-200 bg-amber-50 text-amber-700"
+                ? "border-[#a3d941]/70 bg-[#eef6e2] text-[#064e3b]"
+                : "border-[#f59e0b]/40 bg-[#fef6e7] text-[#b45309]"
             }`}
             aria-hidden="true"
           >
             {isAssigned ? (
               <svg
-                className="h-5 w-5"
+                className="h-6 w-6"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2.2"
+                strokeWidth="2.3"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
@@ -292,11 +292,11 @@ export function ServiceRequestForm() {
               </svg>
             ) : (
               <svg
-                className="h-5 w-5"
+                className="h-6 w-6"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="2.1"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
@@ -307,75 +307,75 @@ export function ServiceRequestForm() {
           </div>
 
           <p
-            className={`mt-4 text-xs font-semibold uppercase tracking-[0.06em] ${
-              isAssigned ? "text-emerald-700" : "text-amber-700"
+            className={`mt-5 text-xs font-semibold uppercase tracking-[0.07em] ${
+              isAssigned ? "text-[#078344]" : "text-[#b45309]"
             }`}
           >
-            {isAssigned ? "Shared with providers" : "Saved · Pending allocation"}
+            {isAssigned ? "Enquiry shared" : "Saved · Waiting for a match"}
           </p>
 
-          <h2 className="mt-1.5 text-xl font-semibold tracking-[-0.02em] text-stone-900 sm:text-2xl">
+          <h2 className="mt-1.5 font-serif text-2xl font-semibold tracking-[-0.02em] text-[#064e3b] sm:text-3xl">
             {isAssigned
               ? "Your enquiry has been shared"
-              : "Enquiry received — allocation pending"}
+              : "We've received your enquiry"}
           </h2>
 
-          <p className="mt-2.5 text-sm leading-relaxed text-stone-600 sm:text-[15px]">
+          <p className="mt-3 text-sm leading-relaxed text-[#202b29]/80 sm:text-[15px]">
             {isAssigned
-              ? `Thank you for reaching out. Your request for ${confirmation.serviceLabel} has been received and shared with ${providerPhrase}.`
-              : `Your request for ${confirmation.serviceLabel} has been received and saved successfully. Provider allocation is currently pending availability.`}
+              ? `Thank you for reaching out. Your request for ${confirmation.serviceLabel} has been saved and shared with ${providerPhrase}.`
+              : `Your request for ${confirmation.serviceLabel} has been received and saved. Matching it with eligible providers is currently waiting on availability.`}
           </p>
 
-          <div className="mt-6 w-full rounded-lg border border-stone-200 bg-[#faf8f4] px-4 py-3.5">
+          <div className="mt-6 w-full rounded-xl border border-[#064e3b]/12 bg-[#fffcf5] px-4 py-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium uppercase tracking-[0.05em] text-stone-500">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#064e3b]/70">
                 Enquiry Reference ID
               </span>
               {confirmation.normalizedMobile && (
-                <span className="font-mono text-xs text-stone-500">
-                  Mobile: {confirmation.normalizedMobile}
+                <span className="font-mono text-xs text-[#202b29]/65">
+                  Phone: {confirmation.normalizedMobile}
                 </span>
               )}
             </div>
-            <p className="mt-1 break-all font-mono text-sm font-medium text-stone-900">
+            <p className="mt-1 break-all font-mono text-sm font-semibold text-[#064e3b]">
               {confirmation.referenceId}
             </p>
           </div>
 
           <div
-            className={`mt-5 w-full rounded-lg border px-4 py-3.5 text-sm leading-relaxed ${
+            className={`mt-5 w-full rounded-xl border px-4 py-3.5 text-sm leading-relaxed ${
               isAssigned
-                ? "border-stone-200 bg-white text-stone-700"
-                : "border-amber-200 bg-amber-50/60 text-amber-950"
+                ? "border-[#064e3b]/10 bg-[#eef6ee]/60 text-[#202b29]"
+                : "border-[#f59e0b]/35 bg-[#fef6e7] text-[#78350f]"
             }`}
           >
-            <p className="font-medium text-stone-900">
+            <p className="font-semibold text-[#064e3b]">
               {isAssigned ? "What happens next" : "No need to submit again"}
             </p>
             <p
               className={`mt-1 ${
-                isAssigned ? "text-stone-600" : "text-amber-900"
+                isAssigned ? "text-[#202b29]/80" : "text-[#92400e]"
               }`}
             >
               {isAssigned
-                ? "Each matched provider now has your contact details and requirement summary to review."
-                : "Your enquiry is safely recorded under the reference above. You do not need to submit the same enquiry again."}
+                ? "The selected providers now have your contact details and requirement note so they can review your enquiry."
+                : "Your enquiry is safely recorded under the reference ID above. You do not need to submit the same enquiry again."}
             </p>
           </div>
 
-          <div className="mt-7 flex w-full flex-col gap-2.5 border-t border-stone-100 pt-6 sm:flex-row sm:items-center">
+          <div className="mt-7 flex w-full flex-col gap-3 border-t border-[#064e3b]/10 pt-6 sm:flex-row sm:items-center">
             <button
               type="button"
               onClick={handleResetForAnotherEnquiry}
-              className="inline-flex min-h-[42px] items-center justify-center rounded-lg bg-[#14534b] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#0f3f39] focus:outline-none focus:ring-2 focus:ring-[#14534b]/25 focus:ring-offset-2"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#078344] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#066d39] focus:outline-none focus:ring-2 focus:ring-[#078344]/30 focus:ring-offset-2"
             >
               Submit another enquiry
             </button>
             <Link
               href="/dashboard"
-              className="inline-flex min-h-[42px] items-center justify-center rounded-lg border border-stone-300 bg-white px-5 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-50 focus:outline-none focus:ring-2 focus:ring-stone-300"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#064e3b]/20 bg-white px-5 py-2.5 text-sm font-semibold text-[#064e3b] transition-colors hover:bg-[#eef6ee]"
             >
-              View Provider Dashboard
+              Provider Dashboard
             </Link>
           </div>
         </div>
@@ -387,13 +387,13 @@ export function ServiceRequestForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-xl border border-stone-200/90 bg-white p-6 shadow-xs sm:p-8"
+      className="rounded-2xl border border-[#064e3b]/12 bg-white p-6 shadow-sm sm:p-8"
     >
       {errorBanner && (
         <div
           role="alert"
           aria-live="polite"
-          className="mb-6 flex gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm text-rose-950"
+          className="mb-6 flex gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm text-rose-950"
         >
           <svg
             className="mt-0.5 h-4 w-4 shrink-0 text-rose-600"
@@ -422,18 +422,18 @@ export function ServiceRequestForm() {
         </div>
       )}
 
-      {/* Group 1: Contact details */}
+      {/* Section 1: Your Contact Details */}
       <fieldset disabled={isSubmitting} className="space-y-4">
-        <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-stone-500">
-          Your contact details
+        <legend className="font-serif text-lg font-semibold text-[#064e3b]">
+          Your Contact Details
         </legend>
 
         <div>
           <label
             htmlFor="customerName"
-            className="mb-1.5 block text-sm font-medium text-stone-800"
+            className="mb-1.5 block text-sm font-medium text-[#202b29]"
           >
-            Customer Name <span className="text-rose-600">*</span>
+            Your Name <span className="text-[#f59e0b]">*</span>
           </label>
           <input
             id="customerName"
@@ -464,9 +464,9 @@ export function ServiceRequestForm() {
           <div>
             <label
               htmlFor="mobileNumber"
-              className="mb-1.5 block text-sm font-medium text-stone-800"
+              className="mb-1.5 block text-sm font-medium text-[#202b29]"
             >
-              Mobile Number <span className="text-rose-600">*</span>
+              Mobile Number <span className="text-[#f59e0b]">*</span>
             </label>
             <input
               id="mobileNumber"
@@ -494,8 +494,11 @@ export function ServiceRequestForm() {
                 {fieldErrors.mobileNumber}
               </p>
             ) : (
-              <p id="mobileNumber-hint" className="mt-1.5 text-xs text-stone-500">
-                Shared with matched providers so they can reach you.
+              <p
+                id="mobileNumber-hint"
+                className="mt-1.5 text-xs leading-relaxed text-[#202b29]/60"
+              >
+                Your number will be shared with the providers who receive your enquiry.
               </p>
             )}
           </div>
@@ -503,9 +506,9 @@ export function ServiceRequestForm() {
           <div>
             <label
               htmlFor="city"
-              className="mb-1.5 block text-sm font-medium text-stone-800"
+              className="mb-1.5 block text-sm font-medium text-[#202b29]"
             >
-              City <span className="text-rose-600">*</span>
+              City <span className="text-[#f59e0b]">*</span>
             </label>
             <input
               id="city"
@@ -532,19 +535,20 @@ export function ServiceRequestForm() {
         </div>
       </fieldset>
 
-      {/* Group 2: Service requirement */}
-      <div className="mt-7 border-t border-stone-100 pt-6">
+      {/* Section 2: What Do You Need Help With? */}
+      <div className="mt-7 border-t border-[#064e3b]/10 pt-6">
         <fieldset disabled={isSubmitting} className="space-y-4">
-          <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-stone-500">
-            Service requirement
+          <legend className="font-serif text-lg font-semibold text-[#064e3b]">
+            What Do You Need Help With?
           </legend>
 
           <div>
             <label
               htmlFor="serviceId"
-              className="mb-1.5 block text-sm font-medium text-stone-800"
+              className="mb-1.5 block text-sm font-medium text-[#202b29]"
             >
-              Service Type <span className="text-rose-600">*</span>
+              Service You&apos;re Looking For{" "}
+              <span className="text-[#f59e0b]">*</span>
             </label>
             <div className="relative">
               <select
@@ -567,11 +571,11 @@ export function ServiceRequestForm() {
                 ))}
               </select>
               <svg
-                className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-stone-400"
+                className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[#064e3b]/55"
                 viewBox="0 0 20 20"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.8"
+                strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
@@ -587,8 +591,11 @@ export function ServiceRequestForm() {
                 {fieldErrors.serviceId}
               </p>
             ) : (
-              <p id="serviceId-hint" className="mt-1.5 text-xs text-stone-500">
-                One active enquiry per mobile number and service. Different services can be submitted separately.
+              <p
+                id="serviceId-hint"
+                className="mt-1.5 text-xs text-[#202b29]/60"
+              >
+                You can submit separate enquiries if you need more than one service.
               </p>
             )}
           </div>
@@ -596,9 +603,10 @@ export function ServiceRequestForm() {
           <div>
             <label
               htmlFor="description"
-              className="mb-1.5 block text-sm font-medium text-stone-800"
+              className="mb-1.5 block text-sm font-medium text-[#202b29]"
             >
-              Description of Requirement <span className="text-rose-600">*</span>
+              Tell Us About Your Requirement{" "}
+              <span className="text-[#f59e0b]">*</span>
             </label>
             <textarea
               id="description"
@@ -607,37 +615,34 @@ export function ServiceRequestForm() {
               required
               value={values.description}
               onChange={(e) => updateField("description", e.target.value)}
-              placeholder="Describe what you need help with, location context, and any useful details..."
+              placeholder="Describe what you need help with. Include any useful details about your requirement."
               aria-invalid={Boolean(fieldErrors.description)}
               aria-describedby={
-                fieldErrors.description ? "description-error" : "description-hint"
+                fieldErrors.description ? "description-error" : undefined
               }
               className={`${getInputClassName(Boolean(fieldErrors.description))} resize-y`}
             />
-            {fieldErrors.description ? (
+            {fieldErrors.description && (
               <p
                 id="description-error"
                 className="mt-1.5 text-xs font-medium text-rose-700"
               >
                 {fieldErrors.description}
               </p>
-            ) : (
-              <p id="description-hint" className="mt-1.5 text-xs text-stone-500">
-                Clear details help providers understand the scope before reviewing your request.
-              </p>
             )}
           </div>
         </fieldset>
       </div>
 
-      <div className="mt-7 flex flex-col gap-3 border-t border-stone-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-stone-500">
-          All fields marked <span className="text-rose-600">*</span> are required.
+      <div className="mt-7 flex flex-col gap-3 border-t border-[#064e3b]/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs text-[#202b29]/60">
+          Fields marked <span className="font-semibold text-[#f59e0b]">*</span>{" "}
+          are required.
         </p>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-[#14534b] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#0f3f39] focus:outline-none focus:ring-2 focus:ring-[#14534b]/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#14534b]/60 sm:w-auto"
+          className="inline-flex min-h-[46px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#078344] px-7 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#066d39] focus:outline-none focus:ring-2 focus:ring-[#078344]/30 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#078344]/60 sm:w-auto"
         >
           {isSubmitting && (
             <svg

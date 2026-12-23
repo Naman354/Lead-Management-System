@@ -1,68 +1,82 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
+import { BotanicalSprig, ClipboardRouteSpot } from "@/components/illustrations";
 import { ServiceRequestForm } from "@/components/service-request-form";
 
 export const metadata: Metadata = {
   title: "Request a Service — Prowider",
   description:
-    "Share your service requirement once and Prowider matches your enquiry with eligible providers.",
+    "Looking for help? Tell us what you need and we'll share your enquiry with eligible service providers.",
 };
 
 const STEPS = [
   {
     number: "1",
-    title: "Tell us what service you need.",
+    title: "Tell us what you need.",
     description:
-      "Share your contact details, city, service type, and a brief note about your requirement.",
+      "Share your contact details and a brief description of your requirement.",
+    badgeClass: "bg-[#a3d941]/35 text-[#064e3b] border-[#a3d941]/60",
   },
   {
     number: "2",
-    title: "We match your enquiry with eligible providers.",
+    title: "We find eligible providers.",
     description:
-      "Prowider checks active providers offering that service who have available monthly capacity.",
+      "We look for active providers offering your chosen service who have room to take your request.",
+    badgeClass: "bg-[#f59e0b]/20 text-[#b45309] border-[#f59e0b]/40",
   },
   {
     number: "3",
-    title: "Your enquiry is shared with those providers.",
+    title: "Your enquiry is shared.",
     description:
-      "Your details and requirement summary are routed directly to the matched providers.",
+      "Your details and requirement note are sent directly to the matched providers.",
+    badgeClass: "bg-[#064e3b]/10 text-[#064e3b] border-[#064e3b]/20",
   },
 ] as const;
 
 export default function RequestServicePage() {
   return (
-    <div className="min-h-screen bg-[#faf8f4]">
+    <div className="topo-surface relative min-h-screen overflow-x-clip">
       <SiteHeader />
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
+      <BotanicalSprig className="pointer-events-none absolute top-28 -right-6 hidden h-36 w-28 -scale-x-100 opacity-75 lg:block" />
+
+      <main className="relative z-10 mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
           <aside className="lg:col-span-5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#14534b]">
-              Service Enquiry
-            </p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-[-0.025em] text-stone-900 sm:text-3xl">
-              Request a service
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#064e3b]/15 bg-[#e7f4ec] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#064e3b]">
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-[#078344]"
+                aria-hidden="true"
+              />
+              Customer Enquiry
+            </span>
+
+            <h1 className="mt-4 font-serif text-3xl font-semibold tracking-[-0.025em] text-[#064e3b] sm:text-4xl">
+              Request a Service
             </h1>
-            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-stone-600">
-              Prowider connects people looking for a service with eligible providers.
-              Submit one enquiry below and we handle routing it automatically.
+
+            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#202b29]/80">
+              Looking for help? Tell us what you need and we&apos;ll share your
+              enquiry with eligible service providers.
             </p>
 
-            <div className="mt-8 rounded-xl border border-stone-200/90 bg-white/75 p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-stone-500">
-                How it works
+            <div className="mt-7 rounded-2xl border border-[#064e3b]/10 bg-white/90 p-5 shadow-xs">
+              <p className="text-xs font-semibold uppercase tracking-[0.07em] text-[#078344]">
+                What happens next
               </p>
               <ol className="mt-4 space-y-4">
                 {STEPS.map((step) => (
                   <li key={step.number} className="flex gap-3.5">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#14534b]/25 bg-[#eef5f3] text-xs font-semibold text-[#14534b]">
+                    <span
+                      className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs font-bold ${step.badgeClass}`}
+                    >
                       {step.number}
                     </span>
                     <div>
-                      <p className="text-sm font-medium text-stone-900">
+                      <p className="text-sm font-semibold text-[#064e3b]">
                         {step.title}
                       </p>
-                      <p className="mt-0.5 text-sm leading-relaxed text-stone-600">
+                      <p className="mt-0.5 text-sm leading-relaxed text-[#202b29]/75">
                         {step.description}
                       </p>
                     </div>
@@ -70,12 +84,13 @@ export default function RequestServicePage() {
                 ))}
               </ol>
             </div>
+
+            <div className="mt-6 hidden justify-center lg:flex">
+              <ClipboardRouteSpot />
+            </div>
           </aside>
 
-          <section
-            className="lg:col-span-7"
-            aria-label="Service enquiry form"
-          >
+          <section className="lg:col-span-7" aria-label="Service enquiry form">
             <ServiceRequestForm />
           </section>
         </div>

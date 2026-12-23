@@ -56,8 +56,8 @@ interface DashboardResponse {
 function getQuotaBarColor(used: number, quota: number): string {
   if (quota <= 0 || used >= quota) return "bg-rose-600";
   const ratio = used / quota;
-  if (ratio >= 0.8) return "bg-amber-600";
-  return "bg-[#14534b]";
+  if (ratio >= 0.8) return "bg-[#f59e0b]";
+  return "bg-[#078344]";
 }
 
 function getQuotaPercent(used: number, quota: number): number {
@@ -90,7 +90,7 @@ function formatTime(iso: string): string {
 function StatusBadge({ provider }: { provider: ProviderSummary }) {
   if (!provider.isActive) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600">
+      <span className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-stone-100 px-2.5 py-0.5 text-[11px] font-medium text-stone-600">
         <span className="h-1.5 w-1.5 rounded-full bg-stone-400" aria-hidden="true" />
         Inactive
       </span>
@@ -98,15 +98,15 @@ function StatusBadge({ provider }: { provider: ProviderSummary }) {
   }
   if (provider.remainingQuota === 0) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700">
+      <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-medium text-rose-700">
         <span className="h-1.5 w-1.5 rounded-full bg-rose-600" aria-hidden="true" />
-        Quota full
+        Full
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800">
-      <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
+    <span className="inline-flex items-center gap-1 rounded-full border border-[#a3d941]/70 bg-[#eef6e2] px-2.5 py-0.5 text-[11px] font-medium text-[#064e3b]">
+      <span className="h-1.5 w-1.5 rounded-full bg-[#078344]" aria-hidden="true" />
       Active
     </span>
   );
@@ -126,7 +126,6 @@ export function ProviderDashboard() {
   const abortRef = useRef<AbortController | null>(null);
   const hasLoadedOnceRef = useRef<boolean>(false);
 
-  // Debounce search typing slightly so filtering feels crisp without extra requests.
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setDebouncedSearch(searchInput.trim());
@@ -211,12 +210,10 @@ export function ProviderDashboard() {
     [selectedProviderId, debouncedSearch, serviceFilter, page]
   );
 
-  // Fetch immediately whenever query parameters change.
   useEffect(() => {
     void fetchDashboard({ showSwitchingState: hasLoadedOnceRef.current });
   }, [fetchDashboard]);
 
-  // Poll every 3 seconds without full-page reloads or flashing.
   useEffect(() => {
     const intervalId = window.setInterval(() => {
       void fetchDashboard({ showSwitchingState: false });
@@ -289,12 +286,12 @@ export function ProviderDashboard() {
 
   const statusIndicator = (
     <div
-      className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-[#faf8f4] px-2.5 py-1 text-xs text-stone-600"
+      className="inline-flex items-center gap-2 rounded-full border border-[#064e3b]/15 bg-[#eef6e2]/70 px-3 py-1 text-xs font-medium text-[#064e3b]"
       aria-live="polite"
     >
       <span
-        className={`h-1.5 w-1.5 rounded-full ${
-          errorMessage ? "bg-amber-600" : "bg-emerald-600"
+        className={`h-2 w-2 rounded-full ${
+          errorMessage ? "bg-[#f59e0b]" : "bg-[#078344]"
         }`}
         aria-hidden="true"
       />
@@ -309,32 +306,33 @@ export function ProviderDashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-[#faf8f4]">
+    <div className="topo-surface min-h-screen">
       <SiteHeader rightSlot={statusIndicator} />
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
         {/* Page Heading */}
-        <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-7 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#14534b]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#078344]">
               Operations Overview
             </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-[-0.025em] text-stone-900">
+            <h1 className="mt-1 font-serif text-3xl font-semibold tracking-[-0.025em] text-[#064e3b]">
               Provider Dashboard
             </h1>
-            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-stone-600">
-              Shared view of all eight providers for this assessment. Select any provider below to review their monthly quota, services offered, and assigned enquiries.
+            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#202b29]/80">
+              Keep track of enquiries shared with providers, monitor available
+              monthly capacity, and see which requests are waiting for a match.
             </p>
           </div>
-          <p className="shrink-0 text-xs text-stone-500">
-            Live sync · polls every 3 seconds
+          <p className="shrink-0 text-xs font-medium text-[#202b29]/60">
+            Auto-updates every 3 seconds
           </p>
         </div>
 
         {errorMessage && (
           <div
             role="alert"
-            className="mb-5 flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between"
+            className="mb-5 flex flex-col gap-2 rounded-xl border border-[#f59e0b]/40 bg-[#fef6e7] px-4 py-3 text-sm text-[#78350f] sm:flex-row sm:items-center sm:justify-between"
           >
             <span>
               <strong className="font-semibold">Refresh issue:</strong>{" "}
@@ -343,59 +341,62 @@ export function ProviderDashboard() {
             <button
               type="button"
               onClick={() => void fetchDashboard({ showSwitchingState: true })}
-              className="self-start text-xs font-semibold text-amber-900 underline hover:text-amber-700 sm:self-auto"
+              className="self-start text-xs font-semibold text-[#92400e] underline hover:text-[#78350f] sm:self-auto"
             >
               Retry now
             </button>
           </div>
         )}
 
-        {/* Top Summary Strip */}
+        {/* KPI Summary Strip */}
         <section
-          aria-label="Overall summary"
-          className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4"
+          aria-label="Dashboard summary"
+          className="mb-7 grid grid-cols-2 gap-3.5 lg:grid-cols-4 lg:gap-4"
         >
-          <div className="rounded-xl border border-stone-200/90 bg-white px-4 py-3.5 shadow-xs">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-stone-500">
+          <div className="rounded-2xl border border-[#064e3b]/10 bg-white px-5 py-4 shadow-xs">
+            <p className="text-xs font-medium text-[#202b29]/65">
               Active Providers
             </p>
-            <p className="mt-1 text-2xl font-semibold tracking-[-0.02em] text-stone-900 tabular-nums">
+            <p className="mt-1.5 font-serif text-3xl font-semibold tracking-[-0.02em] text-[#064e3b] tabular-nums">
               {isInitialLoading ? "—" : `${activeCount} / ${providers.length}`}
             </p>
           </div>
-          <div className="rounded-xl border border-stone-200/90 bg-white px-4 py-3.5 shadow-xs">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-stone-500">
-              Leads Assigned
+
+          <div className="rounded-2xl border border-[#064e3b]/10 bg-white px-5 py-4 shadow-xs">
+            <p className="text-xs font-medium text-[#202b29]/65">
+              Enquiries Shared
             </p>
-            <p className="mt-1 text-2xl font-semibold tracking-[-0.02em] text-stone-900 tabular-nums">
+            <p className="mt-1.5 font-serif text-3xl font-semibold tracking-[-0.02em] text-[#064e3b] tabular-nums">
               {isInitialLoading ? "—" : totalLeadsAssigned}
             </p>
           </div>
-          <div className="rounded-xl border border-stone-200/90 bg-white px-4 py-3.5 shadow-xs">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-stone-500">
-              Remaining Quota
+
+          <div className="rounded-2xl border border-[#064e3b]/10 bg-white px-5 py-4 shadow-xs">
+            <p className="text-xs font-medium text-[#202b29]/65">
+              Monthly Capacity Left
             </p>
-            <p className="mt-1 text-2xl font-semibold tracking-[-0.02em] text-stone-900 tabular-nums">
+            <p className="mt-1.5 font-serif text-3xl font-semibold tracking-[-0.02em] text-[#078344] tabular-nums">
               {isInitialLoading ? "—" : totalRemainingCapacity}
             </p>
           </div>
+
           <div
-            className={`rounded-xl border px-4 py-3.5 shadow-xs ${
+            className={`rounded-2xl border px-5 py-4 shadow-xs ${
               pendingCount > 0
-                ? "border-amber-200 bg-amber-50/80"
-                : "border-stone-200/90 bg-white"
+                ? "border-[#f59e0b]/45 bg-[#fef6e7]"
+                : "border-[#064e3b]/10 bg-white"
             }`}
           >
             <p
-              className={`text-[11px] font-semibold uppercase tracking-[0.05em] ${
-                pendingCount > 0 ? "text-amber-800" : "text-stone-500"
+              className={`text-xs font-medium ${
+                pendingCount > 0 ? "text-[#b45309]" : "text-[#202b29]/65"
               }`}
             >
-              Pending Allocation
+              Waiting for a Match
             </p>
             <p
-              className={`mt-1 text-2xl font-semibold tracking-[-0.02em] tabular-nums ${
-                pendingCount > 0 ? "text-amber-900" : "text-stone-900"
+              className={`mt-1.5 font-serif text-3xl font-semibold tracking-[-0.02em] tabular-nums ${
+                pendingCount > 0 ? "text-[#b45309]" : "text-[#064e3b]"
               }`}
             >
               {isInitialLoading ? "—" : pendingCount}
@@ -405,15 +406,15 @@ export function ProviderDashboard() {
 
         {/* Main Workspace */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Provider Directory */}
+          {/* Provider List */}
           <aside className="lg:col-span-4" aria-label="Providers">
-            <div className="overflow-hidden rounded-xl border border-stone-200/90 bg-white shadow-xs">
-              <div className="flex items-center justify-between border-b border-stone-200/80 bg-[#faf8f4]/60 px-4 py-3">
-                <h2 className="text-xs font-semibold uppercase tracking-[0.06em] text-stone-700">
+            <div className="overflow-hidden rounded-2xl border border-[#064e3b]/12 bg-white shadow-xs">
+              <div className="flex items-center justify-between border-b border-[#064e3b]/10 bg-[#fffcf5] px-4 py-3.5">
+                <h2 className="font-serif text-base font-semibold text-[#064e3b]">
                   Providers ({providers.length || 8})
                 </h2>
-                <span className="text-[11px] text-stone-500">
-                  Select to view leads
+                <span className="text-[11px] font-medium text-[#202b29]/55">
+                  Click to view
                 </span>
               </div>
 
@@ -422,15 +423,17 @@ export function ProviderDashboard() {
                   {Array.from({ length: 4 }).map((_, idx) => (
                     <div
                       key={idx}
-                      className="h-20 rounded-lg bg-stone-100"
+                      className="h-24 rounded-xl bg-[#eef6ee]/60"
                       aria-hidden="true"
                     />
                   ))}
                 </div>
               ) : providers.length === 0 ? (
-                <p className="p-6 text-sm text-stone-500">No providers found.</p>
+                <p className="p-6 text-sm text-[#202b29]/60">
+                  No providers found.
+                </p>
               ) : (
-                <ul className="divide-y divide-stone-100">
+                <ul className="divide-y divide-[#064e3b]/8">
                   {providers.map((provider) => {
                     const isSelected = selectedProvider?.id === provider.id;
                     const percent = getQuotaPercent(
@@ -448,33 +451,34 @@ export function ProviderDashboard() {
                           type="button"
                           onClick={() => handleSelectProvider(provider.id)}
                           aria-pressed={isSelected}
-                          className={`w-full border-l-[3px] px-4 py-3.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#14534b] ${
+                          className={`w-full border-l-4 px-4 py-3.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#078344] ${
                             isSelected
-                              ? "border-l-[#14534b] bg-[#eef5f3]"
-                              : "border-l-transparent bg-white hover:bg-[#faf8f4]"
+                              ? "border-l-[#078344] bg-[#ecf7f0]"
+                              : "border-l-transparent bg-white hover:bg-[#fffcf5]"
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="flex items-center gap-2 text-sm font-semibold text-stone-900">
+                            <span className="flex items-center gap-2 text-sm font-semibold text-[#064e3b]">
                               {provider.name}
                               {isSelected && (
                                 <span
-                                  className="h-1.5 w-1.5 rounded-full bg-[#14534b]"
-                                  aria-hidden="true"
-                                />
+                                  className="rounded bg-[#064e3b] px-1.5 py-0.5 text-[10px] font-medium text-white"
+                                >
+                                  Selected
+                                </span>
                               )}
                             </span>
                             <StatusBadge provider={provider} />
                           </div>
 
-                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          <div className="mt-2 flex flex-wrap gap-1.5">
                             {provider.services.map((service) => (
                               <span
                                 key={service.id}
-                                className={`rounded border px-1.5 py-0.5 text-[11px] font-medium ${
+                                className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
                                   isSelected
-                                    ? "border-[#14534b]/20 bg-white/80 text-stone-700"
-                                    : "border-stone-200/80 bg-stone-50 text-stone-600"
+                                    ? "border-[#064e3b]/20 bg-white text-[#064e3b]"
+                                    : "border-[#064e3b]/10 bg-[#fffcf5] text-[#202b29]/75"
                                 }`}
                               >
                                 {service.name}
@@ -482,27 +486,29 @@ export function ProviderDashboard() {
                             ))}
                           </div>
 
-                          <div className="mt-3 flex items-center justify-between text-xs text-stone-600 tabular-nums">
+                          <div className="mt-3 flex items-center justify-between text-xs text-[#202b29]/75 tabular-nums">
                             <span>
                               Received:{" "}
-                              <strong className="font-semibold text-stone-900">
+                              <strong className="font-semibold text-[#064e3b]">
                                 {provider.totalLeadsReceived}
                               </strong>
                             </span>
                             <span>
-                              <strong className="font-semibold text-stone-900">
-                                {provider.monthlyQuotaUsed}/{provider.monthlyQuota}
+                              Limit:{" "}
+                              <strong className="font-semibold text-[#064e3b]">
+                                {provider.monthlyQuota}
                               </strong>{" "}
-                              <span className="text-stone-500">
-                                · {provider.remainingQuota} left
-                              </span>
+                              ·{" "}
+                              <strong className="font-semibold text-[#078344]">
+                                {provider.remainingQuota} left
+                              </strong>
                             </span>
                           </div>
 
                           <div
-                            className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-stone-200/90"
+                            className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#e6efe6]"
                             role="progressbar"
-                            aria-label={`${provider.name} quota usage`}
+                            aria-label={`${provider.name} monthly capacity used`}
                             aria-valuenow={provider.monthlyQuotaUsed}
                             aria-valuemin={0}
                             aria-valuemax={provider.monthlyQuota}
@@ -521,28 +527,27 @@ export function ProviderDashboard() {
             </div>
           </aside>
 
-          {/* Selected Provider Detail & Lead List */}
-          <section className="lg:col-span-8" aria-label="Selected provider leads">
-            <div className="overflow-hidden rounded-xl border border-stone-200/90 bg-white shadow-xs">
-              {/* Provider Header */}
+          {/* Selected Provider Details & Enquiry Table */}
+          <section className="lg:col-span-8" aria-label="Selected provider enquiries">
+            <div className="overflow-hidden rounded-2xl border border-[#064e3b]/12 bg-white shadow-xs">
               {selectedProvider && (
-                <div className="border-b border-stone-200/80 px-5 py-5 sm:px-6">
+                <div className="border-b border-[#064e3b]/10 px-5 py-5 sm:px-6">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <h2 className="text-lg font-semibold tracking-[-0.02em] text-stone-900 sm:text-xl">
+                        <h2 className="font-serif text-2xl font-semibold tracking-[-0.02em] text-[#064e3b]">
                           {selectedProvider.name}
                         </h2>
                         <StatusBadge provider={selectedProvider} />
                       </div>
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                        <span className="text-xs text-stone-500">
+                        <span className="text-xs text-[#202b29]/65">
                           Services offered:
                         </span>
                         {selectedProvider.services.map((service) => (
                           <span
                             key={service.id}
-                            className="rounded border border-stone-200 bg-[#faf8f4] px-2 py-0.5 text-xs font-medium text-stone-700"
+                            className="rounded-md border border-[#064e3b]/15 bg-[#fffcf5] px-2 py-0.5 text-xs font-medium text-[#064e3b]"
                           >
                             {service.name}
                           </span>
@@ -550,20 +555,20 @@ export function ProviderDashboard() {
                       </div>
                     </div>
 
-                    <div className="w-full rounded-lg border border-stone-200/80 bg-[#faf8f4]/70 px-3.5 py-2.5 sm:w-60">
-                      <div className="flex items-baseline justify-between text-xs text-stone-600 tabular-nums">
-                        <span className="font-medium text-stone-700">
-                          Monthly quota
+                    <div className="w-full rounded-xl border border-[#064e3b]/12 bg-[#fffcf5] px-4 py-3 sm:w-64">
+                      <div className="flex items-baseline justify-between text-xs tabular-nums">
+                        <span className="font-medium text-[#202b29]/70">
+                          Monthly capacity
                         </span>
-                        <span className="font-semibold text-stone-900">
-                          {selectedProvider.monthlyQuotaUsed} of{" "}
+                        <span className="font-semibold text-[#064e3b]">
+                          {selectedProvider.monthlyQuotaUsed} /{" "}
                           {selectedProvider.monthlyQuota} used
                         </span>
                       </div>
                       <div
-                        className="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-200/90"
+                        className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#e6efe6]"
                         role="progressbar"
-                        aria-label={`${selectedProvider.name} monthly quota`}
+                        aria-label={`${selectedProvider.name} monthly limit`}
                         aria-valuenow={selectedProvider.monthlyQuotaUsed}
                         aria-valuemin={0}
                         aria-valuemax={selectedProvider.monthlyQuota}
@@ -581,9 +586,13 @@ export function ProviderDashboard() {
                           }}
                         />
                       </div>
-                      <p className="mt-1.5 flex items-center justify-between text-[11px] text-stone-500 tabular-nums">
-                        <span>{selectedProvider.remainingQuota} remaining</span>
-                        <span>{selectedProvider.totalLeadsReceived} total leads</span>
+                      <p className="mt-1.5 flex items-center justify-between text-[11px] text-[#202b29]/65 tabular-nums">
+                        <span>
+                          {selectedProvider.remainingQuota} remaining
+                        </span>
+                        <span>
+                          {selectedProvider.totalLeadsReceived} received
+                        </span>
                       </p>
                     </div>
                   </div>
@@ -591,13 +600,13 @@ export function ProviderDashboard() {
               )}
 
               {/* Search & Filter Toolbar */}
-              <div className="flex flex-col gap-3 border-b border-stone-200/80 bg-[#faf8f4]/60 px-5 py-3.5 sm:flex-row sm:items-center sm:px-6">
+              <div className="flex flex-col gap-3 border-b border-[#064e3b]/10 bg-[#fffcf5] px-5 py-3.5 sm:flex-row sm:items-center sm:px-6">
                 <div className="relative flex-1">
                   <label htmlFor="lead-search" className="sr-only">
-                    Search by customer name or mobile number
+                    Search by customer name or phone number
                   </label>
                   <svg
-                    className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400"
+                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#064e3b]/45"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -614,8 +623,8 @@ export function ProviderDashboard() {
                     type="search"
                     value={searchInput}
                     onChange={(e) => handleSearchChange(e.target.value)}
-                    placeholder="Search customer name or mobile..."
-                    className="block w-full rounded-lg border border-stone-300 bg-white py-2 pr-3.5 pl-9 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#14534b] focus:outline-none focus:ring-2 focus:ring-[#14534b]/15"
+                    placeholder="Search by customer name or phone number"
+                    className="block w-full rounded-xl border border-[#064e3b]/20 bg-white py-2.5 pr-3.5 pl-10 text-sm text-[#202b29] placeholder:text-[#202b29]/45 focus:border-[#078344] focus:outline-none focus:ring-2 focus:ring-[#078344]/15"
                   />
                 </div>
 
@@ -628,9 +637,9 @@ export function ProviderDashboard() {
                       id="service-filter"
                       value={serviceFilter}
                       onChange={(e) => handleServiceChange(e.target.value)}
-                      className="block w-full appearance-none rounded-lg border border-stone-300 bg-white py-2 pr-9 pl-3 text-sm text-stone-900 focus:border-[#14534b] focus:outline-none focus:ring-2 focus:ring-[#14534b]/15"
+                      className="block w-full appearance-none rounded-xl border border-[#064e3b]/20 bg-white py-2.5 pr-9 pl-3.5 text-sm text-[#202b29] focus:border-[#078344] focus:outline-none focus:ring-2 focus:ring-[#078344]/15"
                     >
-                      <option value="all">All services</option>
+                      <option value="all">All Services</option>
                       {selectedProvider?.services.map((service) => (
                         <option key={service.id} value={service.slug}>
                           {service.name}
@@ -638,11 +647,11 @@ export function ProviderDashboard() {
                       ))}
                     </select>
                     <svg
-                      className="pointer-events-none absolute top-1/2 right-2.5 h-4 w-4 -translate-y-1/2 text-stone-400"
+                      className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[#064e3b]/55"
                       viewBox="0 0 20 20"
                       fill="none"
                       stroke="currentColor"
-                      strokeWidth="1.8"
+                      strokeWidth="2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       aria-hidden="true"
@@ -655,7 +664,7 @@ export function ProviderDashboard() {
                     <button
                       type="button"
                       onClick={handleClearFilters}
-                      className="shrink-0 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-50"
+                      className="shrink-0 rounded-xl border border-[#064e3b]/20 bg-white px-3.5 py-2.5 text-xs font-semibold text-[#064e3b] transition-colors hover:bg-[#eef6ee]"
                     >
                       Clear
                     </button>
@@ -663,7 +672,7 @@ export function ProviderDashboard() {
                 </div>
               </div>
 
-              {/* Leads Content */}
+              {/* Enquiry Table / Mobile List */}
               <div
                 className={`transition-opacity ${
                   isSwitching ? "opacity-70" : "opacity-100"
@@ -674,7 +683,7 @@ export function ProviderDashboard() {
                     {Array.from({ length: 3 }).map((_, idx) => (
                       <div
                         key={idx}
-                        className="h-14 rounded-lg bg-stone-100"
+                        className="h-14 rounded-xl bg-[#eef6ee]/60"
                         aria-hidden="true"
                       />
                     ))}
@@ -682,16 +691,16 @@ export function ProviderDashboard() {
                 ) : !data || data.leads.length === 0 ? (
                   <div className="flex flex-col items-center px-6 py-14 text-center">
                     <span
-                      className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 bg-[#faf8f4] text-stone-400"
+                      className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#064e3b]/15 bg-[#eef6ee] text-[#078344]"
                       aria-hidden="true"
                     >
                       {hasActiveFilters ? (
                         <svg
-                          className="h-4.5 w-4.5"
+                          className="h-5 w-5"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
-                          strokeWidth="1.8"
+                          strokeWidth="2"
                           strokeLinecap="round"
                           strokeLinejoin="round"
                         >
@@ -700,11 +709,11 @@ export function ProviderDashboard() {
                         </svg>
                       ) : (
                         <svg
-                          className="h-4.5 w-4.5"
+                          className="h-5 w-5"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
-                          strokeWidth="1.8"
+                          strokeWidth="2"
                           strokeLinecap="round"
                           strokeLinejoin="round"
                         >
@@ -713,23 +722,23 @@ export function ProviderDashboard() {
                         </svg>
                       )}
                     </span>
-                    <p className="mt-3 text-sm font-medium text-stone-900">
+                    <p className="mt-3 font-serif text-lg font-semibold text-[#064e3b]">
                       {hasActiveFilters
                         ? "No matching enquiries"
-                        : `No leads assigned to ${selectedProvider?.name ?? "this provider"} yet`}
+                        : `No enquiries for ${selectedProvider?.name ?? "this provider"} yet`}
                     </p>
-                    <p className="mt-1 max-w-sm text-sm text-stone-500">
+                    <p className="mt-1 max-w-sm text-sm text-[#202b29]/65">
                       {hasActiveFilters
-                        ? "Try a different customer name, mobile number, or service filter."
-                        : "Enquiries assigned to this provider will appear here automatically without refreshing."}
+                        ? "Try a different customer name, phone number, or service filter."
+                        : "Enquiries shared with this provider will appear here automatically."}
                     </p>
                     {hasActiveFilters && (
                       <button
                         type="button"
                         onClick={handleClearFilters}
-                        className="mt-4 inline-flex items-center rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50"
+                        className="mt-4 inline-flex items-center rounded-xl border border-[#064e3b]/20 bg-white px-4 py-2 text-xs font-semibold text-[#064e3b] hover:bg-[#eef6ee]"
                       >
-                        Clear filters
+                        Clear Filters
                       </button>
                     )}
                   </div>
@@ -739,53 +748,53 @@ export function ProviderDashboard() {
                     <div className="hidden overflow-x-auto md:block">
                       <table className="w-full border-collapse text-left text-sm">
                         <thead>
-                          <tr className="border-b border-stone-200 bg-white text-[11px] font-semibold uppercase tracking-[0.05em] text-stone-500">
-                            <th scope="col" className="px-6 py-3">
+                          <tr className="border-b border-[#064e3b]/12 bg-white text-[11px] font-semibold uppercase tracking-[0.06em] text-[#064e3b]/70">
+                            <th scope="col" className="px-6 py-3.5">
                               Customer
                             </th>
-                            <th scope="col" className="px-4 py-3">
-                              Mobile
+                            <th scope="col" className="px-4 py-3.5">
+                              Phone
                             </th>
-                            <th scope="col" className="px-4 py-3">
+                            <th scope="col" className="px-4 py-3.5">
                               City
                             </th>
-                            <th scope="col" className="px-4 py-3">
+                            <th scope="col" className="px-4 py-3.5">
                               Service
                             </th>
-                            <th scope="col" className="px-4 py-3">
-                              Requirement
+                            <th scope="col" className="px-4 py-3.5 min-w-[200px]">
+                              What They Need
                             </th>
-                            <th scope="col" className="px-6 py-3 text-right">
+                            <th scope="col" className="px-6 py-3.5 text-right">
                               Received
                             </th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-stone-100">
+                        <tbody className="divide-y divide-[#064e3b]/8">
                           {data.leads.map((lead) => (
                             <tr
                               key={lead.assignmentId}
-                              className="align-top transition-colors hover:bg-[#faf8f4]"
+                              className="align-top transition-colors hover:bg-[#fffcf5]"
                             >
-                              <td className="px-6 py-4 font-medium text-stone-900">
+                              <td className="px-6 py-4 font-semibold text-[#064e3b] break-words">
                                 {lead.customerName}
                               </td>
-                              <td className="whitespace-nowrap px-4 py-4 font-mono text-xs text-stone-700 tabular-nums">
+                              <td className="whitespace-nowrap px-4 py-4 font-mono text-xs text-[#202b29]/80 tabular-nums">
                                 {lead.mobileNumber}
                               </td>
-                              <td className="whitespace-nowrap px-4 py-4 text-stone-700">
+                              <td className="whitespace-nowrap px-4 py-4 text-[#202b29]/85">
                                 {lead.city}
                               </td>
                               <td className="whitespace-nowrap px-4 py-4">
-                                <span className="inline-flex rounded border border-stone-200 bg-[#faf8f4] px-2 py-0.5 text-xs font-medium text-stone-700">
+                                <span className="inline-flex rounded-md border border-[#a3d941]/55 bg-[#eef6e2] px-2 py-0.5 text-xs font-medium text-[#064e3b]">
                                   {lead.service.name}
                                 </span>
                               </td>
-                              <td className="max-w-xs px-4 py-4 text-stone-600">
+                              <td className="max-w-xs px-4 py-4 text-[#202b29]/80">
                                 <p className="line-clamp-3 leading-relaxed">
                                   {lead.description}
                                 </p>
                               </td>
-                              <td className="whitespace-nowrap px-6 py-4 text-right text-xs text-stone-500 tabular-nums">
+                              <td className="whitespace-nowrap px-6 py-4 text-right text-xs text-[#202b29]/60 tabular-nums">
                                 {formatDateTime(lead.assignedAt)}
                               </td>
                             </tr>
@@ -794,27 +803,27 @@ export function ProviderDashboard() {
                       </table>
                     </div>
 
-                    {/* Mobile Stacked List */}
-                    <ul className="divide-y divide-stone-100 md:hidden">
+                    {/* Mobile Stacked Cards */}
+                    <ul className="divide-y divide-[#064e3b]/8 md:hidden">
                       {data.leads.map((lead) => (
                         <li key={lead.assignmentId} className="px-5 py-4">
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <p className="text-sm font-semibold text-stone-900">
+                              <p className="text-sm font-semibold text-[#064e3b]">
                                 {lead.customerName}
                               </p>
-                              <p className="mt-0.5 font-mono text-xs text-stone-600 tabular-nums">
+                              <p className="mt-0.5 font-mono text-xs text-[#202b29]/70 tabular-nums">
                                 {lead.mobileNumber} · {lead.city}
                               </p>
                             </div>
-                            <span className="shrink-0 rounded border border-stone-200 bg-[#faf8f4] px-2 py-0.5 text-[11px] font-medium text-stone-700">
+                            <span className="shrink-0 rounded-md border border-[#a3d941]/55 bg-[#eef6e2] px-2 py-0.5 text-[11px] font-medium text-[#064e3b]">
                               {lead.service.name}
                             </span>
                           </div>
-                          <p className="mt-2.5 text-sm leading-relaxed text-stone-600">
+                          <p className="mt-2.5 text-sm leading-relaxed text-[#202b29]/80">
                             {lead.description}
                           </p>
-                          <p className="mt-2 text-xs text-stone-500 tabular-nums">
+                          <p className="mt-2 text-xs text-[#202b29]/55 tabular-nums">
                             Received {formatDateTime(lead.assignedAt)}
                           </p>
                         </li>
@@ -826,28 +835,28 @@ export function ProviderDashboard() {
 
               {/* Pagination Footer */}
               {pagination && pagination.totalItems > 0 && (
-                <div className="flex flex-col gap-3 border-t border-stone-200/80 bg-[#faf8f4]/60 px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                  <p className="text-xs text-stone-600 tabular-nums">
+                <div className="flex flex-col gap-3 border-t border-[#064e3b]/10 bg-[#fffcf5] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                  <p className="text-xs text-[#202b29]/70 tabular-nums">
                     Showing{" "}
-                    <strong className="font-semibold text-stone-900">
+                    <strong className="font-semibold text-[#064e3b]">
                       {startItem}–{endItem}
                     </strong>{" "}
                     of{" "}
-                    <strong className="font-semibold text-stone-900">
+                    <strong className="font-semibold text-[#064e3b]">
                       {pagination.totalItems}
                     </strong>{" "}
-                    {pagination.totalItems === 1 ? "lead" : "leads"}
+                    {pagination.totalItems === 1 ? "enquiry" : "enquiries"}
                   </p>
 
                   <div className="flex items-center gap-2">
-                    <span className="mr-1 text-xs text-stone-500 tabular-nums">
+                    <span className="mr-1 text-xs text-[#202b29]/60 tabular-nums">
                       Page {pagination.page} of {pagination.totalPages}
                     </span>
                     <button
                       type="button"
                       disabled={!pagination.hasPreviousPage}
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-xl border border-[#064e3b]/20 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#064e3b] transition-colors hover:bg-[#eef6ee] disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       Previous
                     </button>
@@ -855,7 +864,7 @@ export function ProviderDashboard() {
                       type="button"
                       disabled={!pagination.hasNextPage}
                       onClick={() => setPage((p) => p + 1)}
-                      className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-xl border border-[#064e3b]/20 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#064e3b] transition-colors hover:bg-[#eef6ee] disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       Next
                     </button>
