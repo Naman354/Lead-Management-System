@@ -316,10 +316,10 @@ export function ProviderDashboard() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#078344]">
               Operations Overview
             </p>
-            <h1 className="mt-1 font-serif text-3xl font-semibold tracking-[-0.025em] text-[#064e3b]">
+            <h1 className="mt-1 font-serif text-3xl font-semibold tracking-[-0.025em] text-[#064e3b] sm:text-4xl">
               Provider Dashboard
             </h1>
-            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#202b29]/80">
+            <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#202b29]/82 sm:text-base">
               Keep track of enquiries shared with providers, monitor available
               monthly capacity, and see which requests are waiting for a match.
             </p>
@@ -353,7 +353,7 @@ export function ProviderDashboard() {
           aria-label="Dashboard summary"
           className="mb-7 grid grid-cols-2 gap-3.5 lg:grid-cols-4 lg:gap-4"
         >
-          <div className="rounded-2xl border border-[#064e3b]/10 bg-white px-5 py-4 shadow-xs">
+          <div className="surface-card surface-card-hover rounded-2xl border border-[#064e3b]/10 bg-white px-5 py-4">
             <p className="text-xs font-medium text-[#202b29]/65">
               Active Providers
             </p>
@@ -362,7 +362,7 @@ export function ProviderDashboard() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#064e3b]/10 bg-white px-5 py-4 shadow-xs">
+          <div className="surface-card surface-card-hover rounded-2xl border border-[#064e3b]/10 bg-white px-5 py-4">
             <p className="text-xs font-medium text-[#202b29]/65">
               Enquiries Shared
             </p>
@@ -371,7 +371,7 @@ export function ProviderDashboard() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#064e3b]/10 bg-white px-5 py-4 shadow-xs">
+          <div className="surface-card surface-card-hover rounded-2xl border border-[#064e3b]/10 bg-white px-5 py-4">
             <p className="text-xs font-medium text-[#202b29]/65">
               Monthly Capacity Left
             </p>
@@ -381,7 +381,7 @@ export function ProviderDashboard() {
           </div>
 
           <div
-            className={`rounded-2xl border px-5 py-4 shadow-xs ${
+            className={`surface-card surface-card-hover rounded-2xl border px-5 py-4 ${
               pendingCount > 0
                 ? "border-[#f59e0b]/45 bg-[#fef6e7]"
                 : "border-[#064e3b]/10 bg-white"
@@ -405,16 +405,16 @@ export function ProviderDashboard() {
         </section>
 
         {/* Main Workspace */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Provider List */}
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          {/* Provider List — independently scrollable inside fixed-max-height card */}
           <aside className="lg:col-span-4" aria-label="Providers">
-            <div className="overflow-hidden rounded-2xl border border-[#064e3b]/12 bg-white shadow-xs">
-              <div className="flex items-center justify-between border-b border-[#064e3b]/10 bg-[#fffcf5] px-4 py-3.5">
-                <h2 className="font-serif text-base font-semibold text-[#064e3b]">
+            <div className="surface-card-lg flex max-h-[360px] flex-col overflow-hidden rounded-2xl border border-[#064e3b]/12 bg-white sm:max-h-[420px] lg:sticky lg:top-[84px] lg:max-h-[calc(100vh-116px)]">
+              <div className="shrink-0 flex items-center justify-between border-b border-[#064e3b]/10 bg-[#fffcf5] px-4 py-3.5">
+                <h2 className="font-serif text-lg font-semibold text-[#064e3b]">
                   Providers ({providers.length || 8})
                 </h2>
-                <span className="text-[11px] font-medium text-[#202b29]/55">
-                  Click to view
+                <span className="text-xs font-medium text-[#202b29]/55">
+                  Scroll · click to view
                 </span>
               </div>
 
@@ -423,7 +423,7 @@ export function ProviderDashboard() {
                   {Array.from({ length: 4 }).map((_, idx) => (
                     <div
                       key={idx}
-                      className="h-24 rounded-xl bg-[#eef6ee]/60"
+                      className="h-24 animate-pulse rounded-xl bg-[#eef6ee]/70"
                       aria-hidden="true"
                     />
                   ))}
@@ -433,7 +433,7 @@ export function ProviderDashboard() {
                   No providers found.
                 </p>
               ) : (
-                <ul className="divide-y divide-[#064e3b]/8">
+                <ul className="provider-scroll min-h-0 flex-1 divide-y divide-[#064e3b]/8 overflow-y-auto overscroll-contain">
                   {providers.map((provider) => {
                     const isSelected = selectedProvider?.id === provider.id;
                     const percent = getQuotaPercent(
@@ -451,10 +451,10 @@ export function ProviderDashboard() {
                           type="button"
                           onClick={() => handleSelectProvider(provider.id)}
                           aria-pressed={isSelected}
-                          className={`w-full border-l-4 px-4 py-3.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#078344] ${
+                          className={`w-full border-l-4 px-4 py-3.5 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#078344] ${
                             isSelected
                               ? "border-l-[#078344] bg-[#ecf7f0]"
-                              : "border-l-transparent bg-white hover:bg-[#fffcf5]"
+                              : "border-l-transparent bg-white hover:bg-[#f4f9f4]"
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
@@ -529,7 +529,7 @@ export function ProviderDashboard() {
 
           {/* Selected Provider Details & Enquiry Table */}
           <section className="lg:col-span-8" aria-label="Selected provider enquiries">
-            <div className="overflow-hidden rounded-2xl border border-[#064e3b]/12 bg-white shadow-xs">
+            <div className="surface-card-lg overflow-hidden rounded-2xl border border-[#064e3b]/12 bg-white">
               {selectedProvider && (
                 <div className="border-b border-[#064e3b]/10 px-5 py-5 sm:px-6">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -618,14 +618,14 @@ export function ProviderDashboard() {
                     <circle cx="11" cy="11" r="7" />
                     <path d="M21 21l-4.35-4.35" />
                   </svg>
-                  <input
-                    id="lead-search"
-                    type="search"
-                    value={searchInput}
-                    onChange={(e) => handleSearchChange(e.target.value)}
-                    placeholder="Search by customer name or phone number"
-                    className="block w-full rounded-xl border border-[#064e3b]/20 bg-white py-2.5 pr-3.5 pl-10 text-sm text-[#202b29] placeholder:text-[#202b29]/45 focus:border-[#078344] focus:outline-none focus:ring-2 focus:ring-[#078344]/15"
-                  />
+                    <input
+                      id="lead-search"
+                      type="search"
+                      value={searchInput}
+                      onChange={(e) => handleSearchChange(e.target.value)}
+                      placeholder="Search by customer name or phone number"
+                      className="block w-full rounded-xl border border-[#064e3b]/20 bg-white py-2.5 pr-3.5 pl-10 text-sm text-[#202b29] shadow-xs placeholder:text-[#202b29]/45 transition-[border-color,box-shadow] duration-150 focus:border-[#078344] focus:outline-none focus:ring-4 focus:ring-[#078344]/15"
+                    />
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -637,7 +637,7 @@ export function ProviderDashboard() {
                       id="service-filter"
                       value={serviceFilter}
                       onChange={(e) => handleServiceChange(e.target.value)}
-                      className="block w-full appearance-none rounded-xl border border-[#064e3b]/20 bg-white py-2.5 pr-9 pl-3.5 text-sm text-[#202b29] focus:border-[#078344] focus:outline-none focus:ring-2 focus:ring-[#078344]/15"
+                      className="block w-full appearance-none rounded-xl border border-[#064e3b]/20 bg-white py-2.5 pr-9 pl-3.5 text-sm text-[#202b29] shadow-xs transition-[border-color,box-shadow] duration-150 focus:border-[#078344] focus:outline-none focus:ring-4 focus:ring-[#078344]/15"
                     >
                       <option value="all">All Services</option>
                       {selectedProvider?.services.map((service) => (
@@ -852,22 +852,22 @@ export function ProviderDashboard() {
                     <span className="mr-1 text-xs text-[#202b29]/60 tabular-nums">
                       Page {pagination.page} of {pagination.totalPages}
                     </span>
-                    <button
-                      type="button"
-                      disabled={!pagination.hasPreviousPage}
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      className="rounded-xl border border-[#064e3b]/20 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#064e3b] transition-colors hover:bg-[#eef6ee] disabled:cursor-not-allowed disabled:opacity-45"
-                    >
-                      Previous
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!pagination.hasNextPage}
-                      onClick={() => setPage((p) => p + 1)}
-                      className="rounded-xl border border-[#064e3b]/20 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#064e3b] transition-colors hover:bg-[#eef6ee] disabled:cursor-not-allowed disabled:opacity-45"
-                    >
-                      Next
-                    </button>
+                      <button
+                        type="button"
+                        disabled={!pagination.hasPreviousPage}
+                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                        className="btn-secondary-elevated rounded-xl border border-[#064e3b]/20 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#064e3b] hover:bg-[#eef6ee] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
+                      >
+                        Previous
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!pagination.hasNextPage}
+                        onClick={() => setPage((p) => p + 1)}
+                        className="btn-secondary-elevated rounded-xl border border-[#064e3b]/20 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#064e3b] hover:bg-[#eef6ee] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
+                      >
+                        Next
+                      </button>
                   </div>
                 </div>
               )}

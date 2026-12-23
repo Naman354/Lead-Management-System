@@ -42,8 +42,8 @@ export default function RequestServicePage() {
 
       <main className="relative z-10 mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-          <aside className="lg:col-span-5">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#064e3b]/15 bg-[#e7f4ec] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#064e3b]">
+          <aside className="animate-fade-up lg:col-span-5">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#064e3b]/15 bg-[#e7f4ec] px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-[#064e3b] shadow-xs">
               <span
                 className="h-1.5 w-1.5 rounded-full bg-[#078344]"
                 aria-hidden="true"
@@ -51,17 +51,17 @@ export default function RequestServicePage() {
               Customer Enquiry
             </span>
 
-            <h1 className="mt-4 font-serif text-3xl font-semibold tracking-[-0.025em] text-[#064e3b] sm:text-4xl">
+            <h1 className="mt-4 font-serif text-4xl leading-[1.08] font-semibold tracking-[-0.025em] text-[#064e3b] sm:text-[44px]">
               Request a Service
             </h1>
 
-            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#202b29]/80">
+            <p className="mt-3.5 max-w-md text-base leading-relaxed text-[#202b29]/82 sm:text-[17px]">
               Looking for help? Tell us what you need and we&apos;ll share your
               enquiry with eligible service providers.
             </p>
 
-            <div className="mt-7 rounded-2xl border border-[#064e3b]/10 bg-white/90 p-5 shadow-xs">
-              <p className="text-xs font-semibold uppercase tracking-[0.07em] text-[#078344]">
+            <div className="surface-card mt-7 rounded-2xl border border-[#064e3b]/10 bg-white p-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#078344]">
                 What happens next
               </p>
               <ol className="mt-4 space-y-4">
@@ -73,7 +73,7 @@ export default function RequestServicePage() {
                       {step.number}
                     </span>
                     <div>
-                      <p className="text-sm font-semibold text-[#064e3b]">
+                      <p className="text-[15px] font-semibold text-[#064e3b]">
                         {step.title}
                       </p>
                       <p className="mt-0.5 text-sm leading-relaxed text-[#202b29]/75">
@@ -85,12 +85,15 @@ export default function RequestServicePage() {
               </ol>
             </div>
 
-            <div className="mt-6 hidden justify-center lg:flex">
+            <div className="illustration-spot-shadow mt-6 hidden justify-center lg:flex">
               <ClipboardRouteSpot />
             </div>
           </aside>
 
-          <section className="lg:col-span-7" aria-label="Service enquiry form">
+          <section
+            className="animate-fade-up animate-delay-1 lg:col-span-7"
+            aria-label="Service enquiry form"
+          >
             <ServiceRequestForm />
           </section>
         </div>

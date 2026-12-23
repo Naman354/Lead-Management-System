@@ -73,11 +73,11 @@ function validateClient(values: FormValues): FieldErrors {
 
 function getInputClassName(hasError: boolean): string {
   const base =
-    "block w-full rounded-xl border bg-white px-3.5 py-2.5 text-base text-[#202b29] placeholder:text-[#202b29]/40 transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-[#fffcf5] disabled:text-[#202b29]/50 sm:text-sm";
+    "block w-full rounded-xl border bg-white px-3.5 py-2.5 text-base text-[#202b29] placeholder:text-[#202b29]/40 shadow-xs transition-[border-color,box-shadow,background-color] duration-150 focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-[#fffcf5] disabled:text-[#202b29]/50 sm:text-[15px]";
   if (hasError) {
-    return `${base} border-rose-400 focus:border-rose-500 focus:ring-rose-500/20`;
+    return `${base} border-rose-400 focus:border-rose-500 focus:ring-rose-500/15`;
   }
-  return `${base} border-[#064e3b]/20 hover:border-[#064e3b]/35 focus:border-[#078344] focus:ring-[#078344]/15`;
+  return `${base} border-[#064e3b]/20 hover:border-[#064e3b]/40 focus:border-[#078344] focus:ring-[#078344]/15`;
 }
 
 export function ServiceRequestForm() {
@@ -267,7 +267,7 @@ export function ServiceRequestForm() {
       <div
         role="status"
         aria-live="polite"
-        className="rounded-2xl border border-[#064e3b]/12 bg-white p-6 shadow-sm sm:p-8"
+        className="surface-card-lg animate-confirm-in rounded-2xl border border-[#064e3b]/12 bg-white p-6 sm:p-9"
       >
         <div className="flex flex-col items-start">
           <div
@@ -367,13 +367,13 @@ export function ServiceRequestForm() {
             <button
               type="button"
               onClick={handleResetForAnotherEnquiry}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#078344] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#066d39] focus:outline-none focus:ring-2 focus:ring-[#078344]/30 focus:ring-offset-2"
+              className="btn-primary-elevated inline-flex min-h-[46px] items-center justify-center rounded-xl bg-[#078344] px-6 py-2.5 text-[15px] font-semibold text-white hover:bg-[#066d39] focus:outline-none focus:ring-2 focus:ring-[#078344]/35 focus:ring-offset-2"
             >
               Submit another enquiry
             </button>
             <Link
               href="/dashboard"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#064e3b]/20 bg-white px-5 py-2.5 text-sm font-semibold text-[#064e3b] transition-colors hover:bg-[#eef6ee]"
+              className="btn-secondary-elevated inline-flex min-h-[46px] items-center justify-center rounded-xl border border-[#064e3b]/20 bg-white px-6 py-2.5 text-[15px] font-semibold text-[#064e3b] hover:bg-[#eef6ee]"
             >
               Provider Dashboard
             </Link>
@@ -387,7 +387,7 @@ export function ServiceRequestForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-2xl border border-[#064e3b]/12 bg-white p-6 shadow-sm sm:p-8"
+      className="surface-card-lg rounded-2xl border border-[#064e3b]/12 bg-white p-6 sm:p-8"
     >
       {errorBanner && (
         <div
@@ -424,14 +424,14 @@ export function ServiceRequestForm() {
 
       {/* Section 1: Your Contact Details */}
       <fieldset disabled={isSubmitting} className="space-y-4">
-        <legend className="font-serif text-lg font-semibold text-[#064e3b]">
+        <legend className="font-serif text-xl font-semibold text-[#064e3b]">
           Your Contact Details
         </legend>
 
         <div>
           <label
             htmlFor="customerName"
-            className="mb-1.5 block text-sm font-medium text-[#202b29]"
+            className="mb-1.5 block text-[15px] font-medium text-[#202b29]"
           >
             Your Name <span className="text-[#f59e0b]">*</span>
           </label>
@@ -464,7 +464,7 @@ export function ServiceRequestForm() {
           <div>
             <label
               htmlFor="mobileNumber"
-              className="mb-1.5 block text-sm font-medium text-[#202b29]"
+              className="mb-1.5 block text-[15px] font-medium text-[#202b29]"
             >
               Mobile Number <span className="text-[#f59e0b]">*</span>
             </label>
@@ -496,7 +496,7 @@ export function ServiceRequestForm() {
             ) : (
               <p
                 id="mobileNumber-hint"
-                className="mt-1.5 text-xs leading-relaxed text-[#202b29]/60"
+                className="mt-1.5 text-[13px] leading-relaxed text-[#202b29]/65"
               >
                 Your number will be shared with the providers who receive your enquiry.
               </p>
@@ -506,7 +506,7 @@ export function ServiceRequestForm() {
           <div>
             <label
               htmlFor="city"
-              className="mb-1.5 block text-sm font-medium text-[#202b29]"
+              className="mb-1.5 block text-[15px] font-medium text-[#202b29]"
             >
               City <span className="text-[#f59e0b]">*</span>
             </label>
@@ -538,14 +538,14 @@ export function ServiceRequestForm() {
       {/* Section 2: What Do You Need Help With? */}
       <div className="mt-7 border-t border-[#064e3b]/10 pt-6">
         <fieldset disabled={isSubmitting} className="space-y-4">
-          <legend className="font-serif text-lg font-semibold text-[#064e3b]">
+          <legend className="font-serif text-xl font-semibold text-[#064e3b]">
             What Do You Need Help With?
           </legend>
 
           <div>
             <label
               htmlFor="serviceId"
-              className="mb-1.5 block text-sm font-medium text-[#202b29]"
+              className="mb-1.5 block text-[15px] font-medium text-[#202b29]"
             >
               Service You&apos;re Looking For{" "}
               <span className="text-[#f59e0b]">*</span>
@@ -593,7 +593,7 @@ export function ServiceRequestForm() {
             ) : (
               <p
                 id="serviceId-hint"
-                className="mt-1.5 text-xs text-[#202b29]/60"
+                className="mt-1.5 text-[13px] text-[#202b29]/65"
               >
                 You can submit separate enquiries if you need more than one service.
               </p>
@@ -603,7 +603,7 @@ export function ServiceRequestForm() {
           <div>
             <label
               htmlFor="description"
-              className="mb-1.5 block text-sm font-medium text-[#202b29]"
+              className="mb-1.5 block text-[15px] font-medium text-[#202b29]"
             >
               Tell Us About Your Requirement{" "}
               <span className="text-[#f59e0b]">*</span>
@@ -642,7 +642,7 @@ export function ServiceRequestForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex min-h-[46px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#078344] px-7 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#066d39] focus:outline-none focus:ring-2 focus:ring-[#078344]/30 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#078344]/60 sm:w-auto"
+          className="btn-primary-elevated inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#078344] px-7 py-2.5 text-[15px] font-semibold text-white hover:bg-[#066d39] focus:outline-none focus:ring-2 focus:ring-[#078344]/35 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#078344]/60 sm:w-auto"
         >
           {isSubmitting && (
             <svg
