@@ -313,10 +313,7 @@ export function ProviderDashboard() {
         {/* Page Heading */}
         <div className="mb-7 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#078344]">
-              Operations Overview
-            </p>
-            <h1 className="mt-1 font-serif text-3xl font-semibold tracking-[-0.025em] text-[#064e3b] sm:text-4xl">
+            <h1 className="font-serif text-3xl font-semibold tracking-[-0.025em] text-[#064e3b] sm:text-4xl">
               Provider Dashboard
             </h1>
             <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#202b29]/82 sm:text-base">
@@ -408,7 +405,7 @@ export function ProviderDashboard() {
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Provider List — independently scrollable inside fixed-max-height card */}
           <aside className="lg:col-span-4" aria-label="Providers">
-            <div className="surface-card-lg flex max-h-[360px] flex-col overflow-hidden rounded-2xl border border-[#064e3b]/12 bg-white sm:max-h-[420px] lg:sticky lg:top-[84px] lg:max-h-[calc(100vh-116px)]">
+            <div className="surface-card-lg flex max-h-[360px] flex-col overflow-hidden rounded-2xl border border-[#064e3b]/12 bg-white sm:max-h-[400px] lg:sticky lg:top-[84px] lg:max-h-[calc(100vh-375px)] lg:min-h-[360px]">
               <div className="shrink-0 flex items-center justify-between border-b border-[#064e3b]/10 bg-[#fffcf5] px-4 py-3.5">
                 <h2 className="font-serif text-lg font-semibold text-[#064e3b]">
                   Providers ({providers.length || 8})

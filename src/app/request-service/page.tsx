@@ -43,15 +43,7 @@ export default function RequestServicePage() {
       <main className="relative z-10 mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
           <aside className="animate-fade-up lg:col-span-5">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#064e3b]/15 bg-[#e7f4ec] px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-[#064e3b] shadow-xs">
-              <span
-                className="h-1.5 w-1.5 rounded-full bg-[#078344]"
-                aria-hidden="true"
-              />
-              Customer Enquiry
-            </span>
-
-            <h1 className="mt-4 font-serif text-4xl leading-[1.08] font-semibold tracking-[-0.025em] text-[#064e3b] sm:text-[44px]">
+            <h1 className="font-serif text-4xl leading-[1.08] font-semibold tracking-[-0.025em] text-[#064e3b] sm:text-[44px]">
               Request a Service
             </h1>
 

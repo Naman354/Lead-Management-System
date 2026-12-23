@@ -49,15 +49,7 @@ export default function HomePage() {
         <section className="mx-auto max-w-7xl px-4 pt-10 pb-14 sm:px-6 sm:pt-16 sm:pb-20 lg:px-8 lg:pt-20">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-6">
-              <span className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-[#064e3b]/15 bg-[#e7f4ec] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#064e3b] shadow-xs sm:text-xs">
-                <span
-                  className="h-2 w-2 rounded-full bg-[#a3d941]"
-                  aria-hidden="true"
-                />
-                Service Provider Matching Platform
-              </span>
-
-              <h1 className="animate-fade-up animate-delay-1 mt-5 font-serif text-4xl leading-[1.08] font-semibold tracking-[-0.025em] text-[#064e3b] sm:text-5xl lg:text-[56px]">
+              <h1 className="animate-fade-up font-serif text-4xl leading-[1.08] font-semibold tracking-[-0.025em] text-[#064e3b] sm:text-5xl lg:text-[56px]">
                 The right people for the job.{" "}
                 <span className="text-[#f59e0b]">Without the hassle.</span>
               </h1>
