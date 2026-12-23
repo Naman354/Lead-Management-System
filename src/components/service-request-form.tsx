@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 
 const SERVICE_OPTIONS = [
@@ -18,11 +19,18 @@ interface FormValues {
 
 type FieldErrors = Partial<Record<keyof FormValues, string>>;
 
-interface FeedbackState {
-  tone: "success" | "pending" | "error";
+interface ErrorBannerState {
   title: string;
   message: string;
-  referenceId?: string;
+  hint?: string;
+}
+
+interface ConfirmationState {
+  status: "ASSIGNED" | "PENDING_ALLOCATION";
+  referenceId: string;
+  serviceLabel: string;
+  assignedCount: number;
+  normalizedMobile?: string;
 }
 
 const INITIAL_VALUES: FormValues = {
@@ -44,7 +52,8 @@ function validateClient(values: FormValues): FieldErrors {
   if (!values.mobileNumber.trim()) {
     errors.mobileNumber = "Please enter your mobile number.";
   } else if (digitsOnly.length < 10) {
-    errors.mobileNumber = "Please enter a valid mobile number (at least 10 digits).";
+    errors.mobileNumber =
+      "Please enter a valid mobile number (at least 10 digits).";
   }
 
   if (!values.city.trim()) {
@@ -64,21 +73,27 @@ function validateClient(values: FormValues): FieldErrors {
 
 function getInputClassName(hasError: boolean): string {
   const base =
-    "block w-full rounded-lg border bg-white px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 sm:text-sm";
+    "block w-full rounded-lg border bg-white px-3.5 py-2.5 text-base text-stone-900 placeholder:text-stone-400 transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-stone-50 disabled:text-stone-500 sm:text-sm";
   if (hasError) {
     return `${base} border-rose-400 focus:border-rose-500 focus:ring-rose-500/20`;
   }
-  return `${base} border-slate-300 hover:border-slate-400 focus:border-teal-700 focus:ring-teal-700/20`;
+  return `${base} border-stone-300 hover:border-stone-400 focus:border-[#14534b] focus:ring-[#14534b]/15`;
 }
 
 export function ServiceRequestForm() {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [feedback, setFeedback] = useState<FeedbackState | null>(null);
+  const [errorBanner, setErrorBanner] = useState<ErrorBannerState | null>(null);
+  const [confirmation, setConfirmation] = useState<ConfirmationState | null>(
+    null
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submittingRef = useRef(false);
 
-  function updateField<K extends keyof FormValues>(key: K, value: FormValues[K]) {
+  function updateField<K extends keyof FormValues>(
+    key: K,
+    value: FormValues[K]
+  ) {
     setValues((prev) => ({ ...prev, [key]: value }));
     if (fieldErrors[key]) {
       setFieldErrors((prev) => {
@@ -87,9 +102,16 @@ export function ServiceRequestForm() {
         return next;
       });
     }
-    if (feedback && feedback.tone === "error") {
-      setFeedback(null);
+    if (errorBanner) {
+      setErrorBanner(null);
     }
+  }
+
+  function handleResetForAnotherEnquiry() {
+    setConfirmation(null);
+    setValues(INITIAL_VALUES);
+    setFieldErrors({});
+    setErrorBanner(null);
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -101,10 +123,9 @@ export function ServiceRequestForm() {
     const clientErrors = validateClient(values);
     if (Object.keys(clientErrors).length > 0) {
       setFieldErrors(clientErrors);
-      setFeedback({
-        tone: "error",
-        title: "Check the highlighted fields",
-        message: "Please complete all required fields before submitting your request.",
+      setErrorBanner({
+        title: "Please review the highlighted fields",
+        message: "All fields are required to submit your service enquiry.",
       });
       return;
     }
@@ -112,7 +133,7 @@ export function ServiceRequestForm() {
     submittingRef.current = true;
     setIsSubmitting(true);
     setFieldErrors({});
-    setFeedback(null);
+    setErrorBanner(null);
 
     try {
       const response = await fetch("/api/leads", {
@@ -136,7 +157,12 @@ export function ServiceRequestForm() {
 
       if (response.status === 201 && payload) {
         const lead = payload.lead as
-          | { id?: string; allocationStatus?: string; serviceSlug?: string }
+          | {
+              id?: string;
+              allocationStatus?: string;
+              serviceSlug?: string;
+              normalizedMobile?: string;
+            }
           | undefined;
         const assignments = Array.isArray(payload.assignments)
           ? payload.assignments
@@ -144,30 +170,22 @@ export function ServiceRequestForm() {
 
         const serviceLabel =
           SERVICE_OPTIONS.find((s) => s.value === lead?.serviceSlug)?.label ??
-          "the selected service";
-
-        if (lead?.allocationStatus === "ASSIGNED") {
-          const providerText =
-            assignments.length === 1
-              ? "1 verified provider"
-              : `${assignments.length} providers`;
-          setFeedback({
-            tone: "success",
-            title: "Enquiry submitted",
-            message: `Your request for ${serviceLabel} has been received and shared with ${providerText}. Expect a call shortly.`,
-            referenceId: lead.id,
-          });
-        } else {
-          setFeedback({
-            tone: "pending",
-            title: "Enquiry received — awaiting provider availability",
-            message: `Your request for ${serviceLabel} is saved and queued. We will share it as soon as matching providers become available.`,
-            referenceId: lead?.id,
-          });
-        }
+          SERVICE_OPTIONS.find((s) => s.value === values.serviceId)?.label ??
+          "your selected service";
 
         setValues(INITIAL_VALUES);
         setFieldErrors({});
+        setErrorBanner(null);
+        setConfirmation({
+          status:
+            lead?.allocationStatus === "ASSIGNED"
+              ? "ASSIGNED"
+              : "PENDING_ALLOCATION",
+          referenceId: lead?.id ?? "Pending",
+          serviceLabel,
+          assignedCount: assignments.length,
+          normalizedMobile: lead?.normalizedMobile,
+        });
         return;
       }
 
@@ -178,7 +196,9 @@ export function ServiceRequestForm() {
             : null;
         const mappedErrors: FieldErrors = {};
         if (details) {
-          for (const key of Object.keys(INITIAL_VALUES) as Array<keyof FormValues>) {
+          for (const key of Object.keys(INITIAL_VALUES) as Array<
+            keyof FormValues
+          >) {
             const msg = details[key];
             if (typeof msg === "string") {
               mappedErrors[key] = msg;
@@ -186,9 +206,8 @@ export function ServiceRequestForm() {
           }
         }
         setFieldErrors(mappedErrors);
-        setFeedback({
-          tone: "error",
-          title: "Could not submit enquiry",
+        setErrorBanner({
+          title: "Could not submit your enquiry",
           message:
             typeof payload?.error === "string"
               ? payload.error
@@ -198,8 +217,7 @@ export function ServiceRequestForm() {
       }
 
       if (response.status === 404) {
-        setFeedback({
-          tone: "error",
+        setErrorBanner({
           title: "Selected service unavailable",
           message:
             typeof payload?.error === "string"
@@ -210,29 +228,27 @@ export function ServiceRequestForm() {
       }
 
       if (response.status === 409) {
-        setFeedback({
-          tone: "error",
-          title: "Duplicate enquiry",
+        setErrorBanner({
+          title: "Enquiry already submitted",
           message:
             typeof payload?.error === "string"
               ? payload.error
               : "An enquiry for this mobile number and service already exists.",
+          hint: "You do not need to resubmit the same request. To enquire about a different service, update the Service Type field below.",
         });
         return;
       }
 
-      setFeedback({
-        tone: "error",
-        title: "Something went wrong",
+      setErrorBanner({
+        title: "Unable to process your enquiry",
         message:
-          "We could not process your request right now. Please try again in a moment.",
+          "Something went wrong on our end. Your details are still here—please try again in a moment.",
       });
     } catch {
-      setFeedback({
-        tone: "error",
+      setErrorBanner({
         title: "Connection issue",
         message:
-          "Unable to reach the server. Please check your connection and try again.",
+          "We could not reach the server. Please check your internet connection and try submitting again.",
       });
     } finally {
       submittingRef.current = false;
@@ -240,49 +256,182 @@ export function ServiceRequestForm() {
     }
   }
 
+  if (confirmation) {
+    const isAssigned = confirmation.status === "ASSIGNED";
+    const providerPhrase =
+      confirmation.assignedCount === 1
+        ? "1 eligible provider"
+        : `${confirmation.assignedCount} eligible providers`;
+
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className="rounded-xl border border-stone-200/90 bg-white p-6 shadow-xs sm:p-8"
+      >
+        <div className="flex flex-col items-start">
+          <div
+            className={`flex h-11 w-11 items-center justify-center rounded-full border ${
+              isAssigned
+                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                : "border-amber-200 bg-amber-50 text-amber-700"
+            }`}
+            aria-hidden="true"
+          >
+            {isAssigned ? (
+              <svg
+                className="h-5 w-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M20 6L9 17l-5-5" />
+              </svg>
+            ) : (
+              <svg
+                className="h-5 w-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+            )}
+          </div>
+
+          <p
+            className={`mt-4 text-xs font-semibold uppercase tracking-[0.06em] ${
+              isAssigned ? "text-emerald-700" : "text-amber-700"
+            }`}
+          >
+            {isAssigned ? "Shared with providers" : "Saved · Pending allocation"}
+          </p>
+
+          <h2 className="mt-1.5 text-xl font-semibold tracking-[-0.02em] text-stone-900 sm:text-2xl">
+            {isAssigned
+              ? "Your enquiry has been shared"
+              : "Enquiry received — allocation pending"}
+          </h2>
+
+          <p className="mt-2.5 text-sm leading-relaxed text-stone-600 sm:text-[15px]">
+            {isAssigned
+              ? `Thank you for reaching out. Your request for ${confirmation.serviceLabel} has been received and shared with ${providerPhrase}.`
+              : `Your request for ${confirmation.serviceLabel} has been received and saved successfully. Provider allocation is currently pending availability.`}
+          </p>
+
+          <div className="mt-6 w-full rounded-lg border border-stone-200 bg-[#faf8f4] px-4 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-medium uppercase tracking-[0.05em] text-stone-500">
+                Enquiry Reference ID
+              </span>
+              {confirmation.normalizedMobile && (
+                <span className="font-mono text-xs text-stone-500">
+                  Mobile: {confirmation.normalizedMobile}
+                </span>
+              )}
+            </div>
+            <p className="mt-1 break-all font-mono text-sm font-medium text-stone-900">
+              {confirmation.referenceId}
+            </p>
+          </div>
+
+          <div
+            className={`mt-5 w-full rounded-lg border px-4 py-3.5 text-sm leading-relaxed ${
+              isAssigned
+                ? "border-stone-200 bg-white text-stone-700"
+                : "border-amber-200 bg-amber-50/60 text-amber-950"
+            }`}
+          >
+            <p className="font-medium text-stone-900">
+              {isAssigned ? "What happens next" : "No need to submit again"}
+            </p>
+            <p
+              className={`mt-1 ${
+                isAssigned ? "text-stone-600" : "text-amber-900"
+              }`}
+            >
+              {isAssigned
+                ? "Each matched provider now has your contact details and requirement summary to review."
+                : "Your enquiry is safely recorded under the reference above. You do not need to submit the same enquiry again."}
+            </p>
+          </div>
+
+          <div className="mt-7 flex w-full flex-col gap-2.5 border-t border-stone-100 pt-6 sm:flex-row sm:items-center">
+            <button
+              type="button"
+              onClick={handleResetForAnotherEnquiry}
+              className="inline-flex min-h-[42px] items-center justify-center rounded-lg bg-[#14534b] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#0f3f39] focus:outline-none focus:ring-2 focus:ring-[#14534b]/25 focus:ring-offset-2"
+            >
+              Submit another enquiry
+            </button>
+            <Link
+              href="/dashboard"
+              className="inline-flex min-h-[42px] items-center justify-center rounded-lg border border-stone-300 bg-white px-5 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-50 focus:outline-none focus:ring-2 focus:ring-stone-300"
+            >
+              View Provider Dashboard
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8"
+      className="rounded-xl border border-stone-200/90 bg-white p-6 shadow-xs sm:p-8"
     >
-      {feedback && (
+      {errorBanner && (
         <div
-          role={feedback.tone === "error" ? "alert" : "status"}
+          role="alert"
           aria-live="polite"
-          className={`mb-6 rounded-xl border px-4 py-3.5 text-sm ${
-            feedback.tone === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-950"
-              : feedback.tone === "pending"
-                ? "border-amber-200 bg-amber-50 text-amber-950"
-                : "border-rose-200 bg-rose-50 text-rose-950"
-          }`}
+          className="mb-6 flex gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm text-rose-950"
         >
-          <p className="font-semibold">{feedback.title}</p>
-          <p
-            className={`mt-1 leading-relaxed ${
-              feedback.tone === "success"
-                ? "text-emerald-800"
-                : feedback.tone === "pending"
-                  ? "text-amber-800"
-                  : "text-rose-800"
-            }`}
+          <svg
+            className="mt-0.5 h-4 w-4 shrink-0 text-rose-600"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
           >
-            {feedback.message}
-          </p>
-          {feedback.referenceId && (
-            <p className="mt-2 font-mono text-xs text-slate-600">
-              Reference: {feedback.referenceId}
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v4m0 4h.01" />
+          </svg>
+          <div>
+            <p className="font-semibold">{errorBanner.title}</p>
+            <p className="mt-0.5 leading-relaxed text-rose-800">
+              {errorBanner.message}
             </p>
-          )}
+            {errorBanner.hint && (
+              <p className="mt-1.5 text-xs leading-relaxed text-rose-700">
+                {errorBanner.hint}
+              </p>
+            )}
+          </div>
         </div>
       )}
 
-      <div className="space-y-5">
+      {/* Group 1: Contact details */}
+      <fieldset disabled={isSubmitting} className="space-y-4">
+        <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-stone-500">
+          Your contact details
+        </legend>
+
         <div>
           <label
             htmlFor="customerName"
-            className="mb-1.5 block text-sm font-medium text-slate-800"
+            className="mb-1.5 block text-sm font-medium text-stone-800"
           >
             Customer Name <span className="text-rose-600">*</span>
           </label>
@@ -292,7 +441,6 @@ export function ServiceRequestForm() {
             type="text"
             autoComplete="name"
             required
-            disabled={isSubmitting}
             value={values.customerName}
             onChange={(e) => updateField("customerName", e.target.value)}
             placeholder="e.g. Rohan Mehta"
@@ -312,11 +460,11 @@ export function ServiceRequestForm() {
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label
               htmlFor="mobileNumber"
-              className="mb-1.5 block text-sm font-medium text-slate-800"
+              className="mb-1.5 block text-sm font-medium text-stone-800"
             >
               Mobile Number <span className="text-rose-600">*</span>
             </label>
@@ -327,13 +475,14 @@ export function ServiceRequestForm() {
               inputMode="tel"
               autoComplete="tel"
               required
-              disabled={isSubmitting}
               value={values.mobileNumber}
               onChange={(e) => updateField("mobileNumber", e.target.value)}
               placeholder="e.g. 98765 43210"
               aria-invalid={Boolean(fieldErrors.mobileNumber)}
               aria-describedby={
-                fieldErrors.mobileNumber ? "mobileNumber-error" : "mobileNumber-hint"
+                fieldErrors.mobileNumber
+                  ? "mobileNumber-error"
+                  : "mobileNumber-hint"
               }
               className={getInputClassName(Boolean(fieldErrors.mobileNumber))}
             />
@@ -345,8 +494,8 @@ export function ServiceRequestForm() {
                 {fieldErrors.mobileNumber}
               </p>
             ) : (
-              <p id="mobileNumber-hint" className="mt-1.5 text-xs text-slate-500">
-                Used by providers to contact you.
+              <p id="mobileNumber-hint" className="mt-1.5 text-xs text-stone-500">
+                Shared with matched providers so they can reach you.
               </p>
             )}
           </div>
@@ -354,7 +503,7 @@ export function ServiceRequestForm() {
           <div>
             <label
               htmlFor="city"
-              className="mb-1.5 block text-sm font-medium text-slate-800"
+              className="mb-1.5 block text-sm font-medium text-stone-800"
             >
               City <span className="text-rose-600">*</span>
             </label>
@@ -364,7 +513,6 @@ export function ServiceRequestForm() {
               type="text"
               autoComplete="address-level2"
               required
-              disabled={isSubmitting}
               value={values.city}
               onChange={(e) => updateField("city", e.target.value)}
               placeholder="e.g. Bengaluru"
@@ -382,83 +530,114 @@ export function ServiceRequestForm() {
             )}
           </div>
         </div>
+      </fieldset>
 
-        <div>
-          <label
-            htmlFor="serviceId"
-            className="mb-1.5 block text-sm font-medium text-slate-800"
-          >
-            Service Type <span className="text-rose-600">*</span>
-          </label>
-          <select
-            id="serviceId"
-            name="serviceId"
-            required
-            disabled={isSubmitting}
-            value={values.serviceId}
-            onChange={(e) => updateField("serviceId", e.target.value)}
-            aria-invalid={Boolean(fieldErrors.serviceId)}
-            aria-describedby={fieldErrors.serviceId ? "serviceId-error" : undefined}
-            className={getInputClassName(Boolean(fieldErrors.serviceId))}
-          >
-            <option value="">Select a service</option>
-            {SERVICE_OPTIONS.map((service) => (
-              <option key={service.value} value={service.value}>
-                {service.label}
-              </option>
-            ))}
-          </select>
-          {fieldErrors.serviceId && (
-            <p
-              id="serviceId-error"
-              className="mt-1.5 text-xs font-medium text-rose-700"
-            >
-              {fieldErrors.serviceId}
-            </p>
-          )}
-        </div>
+      {/* Group 2: Service requirement */}
+      <div className="mt-7 border-t border-stone-100 pt-6">
+        <fieldset disabled={isSubmitting} className="space-y-4">
+          <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-stone-500">
+            Service requirement
+          </legend>
 
-        <div>
-          <label
-            htmlFor="description"
-            className="mb-1.5 block text-sm font-medium text-slate-800"
-          >
-            Description of Requirement <span className="text-rose-600">*</span>
-          </label>
-          <textarea
-            id="description"
-            name="description"
-            rows={4}
-            required
-            disabled={isSubmitting}
-            value={values.description}
-            onChange={(e) => updateField("description", e.target.value)}
-            placeholder="Share scope, preferred timeline, and any helpful details..."
-            aria-invalid={Boolean(fieldErrors.description)}
-            aria-describedby={
-              fieldErrors.description ? "description-error" : undefined
-            }
-            className={`${getInputClassName(Boolean(fieldErrors.description))} resize-y`}
-          />
-          {fieldErrors.description && (
-            <p
-              id="description-error"
-              className="mt-1.5 text-xs font-medium text-rose-700"
+          <div>
+            <label
+              htmlFor="serviceId"
+              className="mb-1.5 block text-sm font-medium text-stone-800"
             >
-              {fieldErrors.description}
-            </p>
-          )}
-        </div>
+              Service Type <span className="text-rose-600">*</span>
+            </label>
+            <div className="relative">
+              <select
+                id="serviceId"
+                name="serviceId"
+                required
+                value={values.serviceId}
+                onChange={(e) => updateField("serviceId", e.target.value)}
+                aria-invalid={Boolean(fieldErrors.serviceId)}
+                aria-describedby={
+                  fieldErrors.serviceId ? "serviceId-error" : "serviceId-hint"
+                }
+                className={`${getInputClassName(Boolean(fieldErrors.serviceId))} appearance-none pr-10`}
+              >
+                <option value="">Select a service</option>
+                {SERVICE_OPTIONS.map((service) => (
+                  <option key={service.value} value={service.value}>
+                    {service.label}
+                  </option>
+                ))}
+              </select>
+              <svg
+                className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-stone-400"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 8l4 4 4-4" />
+              </svg>
+            </div>
+            {fieldErrors.serviceId ? (
+              <p
+                id="serviceId-error"
+                className="mt-1.5 text-xs font-medium text-rose-700"
+              >
+                {fieldErrors.serviceId}
+              </p>
+            ) : (
+              <p id="serviceId-hint" className="mt-1.5 text-xs text-stone-500">
+                One active enquiry per mobile number and service. Different services can be submitted separately.
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="description"
+              className="mb-1.5 block text-sm font-medium text-stone-800"
+            >
+              Description of Requirement <span className="text-rose-600">*</span>
+            </label>
+            <textarea
+              id="description"
+              name="description"
+              rows={4}
+              required
+              value={values.description}
+              onChange={(e) => updateField("description", e.target.value)}
+              placeholder="Describe what you need help with, location context, and any useful details..."
+              aria-invalid={Boolean(fieldErrors.description)}
+              aria-describedby={
+                fieldErrors.description ? "description-error" : "description-hint"
+              }
+              className={`${getInputClassName(Boolean(fieldErrors.description))} resize-y`}
+            />
+            {fieldErrors.description ? (
+              <p
+                id="description-error"
+                className="mt-1.5 text-xs font-medium text-rose-700"
+              >
+                {fieldErrors.description}
+              </p>
+            ) : (
+              <p id="description-hint" className="mt-1.5 text-xs text-stone-500">
+                Clear details help providers understand the scope before reviewing your request.
+              </p>
+            )}
+          </div>
+        </fieldset>
       </div>
 
-      <div className="mt-7 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-slate-500">
-          All fields are required. You can submit separate enquiries for different services.
+      <div className="mt-7 flex flex-col gap-3 border-t border-stone-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs text-stone-500">
+          All fields marked <span className="text-rose-600">*</span> are required.
         </p>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-teal-700 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-700/30 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-teal-700/60 sm:w-auto"
+          className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-[#14534b] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#0f3f39] focus:outline-none focus:ring-2 focus:ring-[#14534b]/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#14534b]/60 sm:w-auto"
         >
           {isSubmitting && (
             <svg
