@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  EXPIRED
+  INACTIVE
+}
+
+enum AllocationStatus {
+  PENDING
+  PENDING_ALLOCATION
+  PARTIALLY_ASSIGNED
+  ASSIGNED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+enum PaymentEventStatus {
+  PENDING
+  PROCESSED
+  FAILED
+  IGNORED
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model Service {
+  id               String            @id @default(cuid())
+  name             String
+  slug             String            @unique
+  providers        Provider[]
+  leads            Lead[]
+  allocationCursor AllocationCursor?
+}
+
+model Provider {
+  id                 String             @id @default(cuid())
+  name               String
+  isActive           Boolean            @default(true)
+  monthlyQuota       Int                @default(10)
+  monthlyQuotaUsed   Int                @default(0)
+  subscriptionStatus SubscriptionStatus @default(ACTIVE)
+  services           Service[]
+  assignments        LeadAssignment[]
+  payments           Payment[]
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@index([isActive, subscriptionStatus])
+}
+
+model Lead {
+  id                     String           @id @default(cuid())
+  customerName           String
+  normalizedMobile       String
+  city                   String
+  serviceId              String
+  service                Service          @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  requirementDescription String
+  allocationStatus       AllocationStatus @default(PENDING)
+  pendingReason          String?
+  assignments            LeadAssignment[]
+  createdAt              DateTime         @default(now())
+
+  @@unique([normalizedMobile, serviceId])
+  @@index([allocationStatus, createdAt])
+  @@index([serviceId])
+}
+
+model LeadAssignment {
+  id            String         @id @default(cuid())
+  leadId        String
+  lead          Lead           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  providerId    String
+  provider      Provider       @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  assignedAt    DateTime       @default(now())
+  notifications Notification[]
+
+  @@unique([leadId, providerId])
+  @@index([leadId])
+  @@index([providerId, assignedAt])
+}
+
+model AllocationCursor {
+  serviceId      String   @id
+  service        Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  position       Int      @default(0)
+  lastProviderId String?
+  updatedAt      DateTime @updatedAt
+}
+
+model Payment {
+  id               String        @id @default(cuid())
+  providerId       String
+  provider         Provider      @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  amount           Decimal       @db.Decimal(10, 2)
+  paymentReference String        @unique
+  status           PaymentStatus @default(PENDING)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([providerId, status])
+}
+
+model PaymentEvent {
+  id               String             @id @default(cuid())
+  externalEventId  String             @unique
+  paymentReference String
+  eventType        String
+  processingStatus PaymentEventStatus @default(PENDING)
+  createdAt        DateTime           @default(now())
+
+  @@index([paymentReference])
+  @@index([processingStatus])
+}
+
+model Notification {
+  id               String             @id @default(cuid())
+  leadAssignmentId String
+  leadAssignment   LeadAssignment     @relation(fields: [leadAssignmentId], references: [id], onDelete: Cascade)
+  deliveryStatus   NotificationStatus @default(PENDING)
+  retryCount       Int                @default(0)
+  lastError        String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([leadAssignmentId])
+  @@index([deliveryStatus, retryCount])
+}
